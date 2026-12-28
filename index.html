@@ -603,7 +603,6 @@ mark{background:linear-gradient(transparent 12%,rgba(255,216,74,.85) 12%,rgba(25
 .nart[hidden]{display:none}.nart img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--tan);background:#fff;rotate:-2deg}
 .nart figcaption{font:600 14px Geist;color:var(--plum)}
 body.ovopen #paints,body.ovopen #hire,body.ovopen #sound,body.ovopen #clock,body.ovopen #minimal{opacity:0!important;pointer-events:none}
-#live[hidden]{display:none}
 #cursors{position:fixed;inset:0;z-index:11;pointer-events:none;overflow:hidden;transition:opacity .3s}
 body.ovopen #cursors,body.ovopen #here{opacity:0;pointer-events:none}
 .pc{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}
@@ -720,7 +719,7 @@ body.ovopen #cursors,body.ovopen #here{opacity:0;pointer-events:none}
 #live i{width:8px;height:8px;border-radius:50%;background:#7fd396;box-shadow:0 0 0 0 rgba(127,211,150,.8);animation:hireDot 1.6s ease-out infinite}
 #live .lsep{width:1px;height:14px;background:rgba(51,40,115,.2)}#live small{font:500 12px Geist;color:rgba(21,16,46,.62)}
 #live:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
-#live[hidden]{display:none}
+#live[hidden]{display:none}#live.solo .lsep,#live.solo small{display:none}#live.solo{cursor:default}#live.solo i{display:none}
 #cursors{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .rc{position:absolute;left:0;top:0;transition:translate .12s linear,opacity .3s;will-change:translate}
 .rc svg{display:block;width:20px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
@@ -3009,11 +3008,26 @@ function start() {
    Fill in your Supabase project URL and anon (public) key to switch it on.
    Leave them empty and nothing loads. Add ?livedemo to the URL to preview with fake visitors. */
 const LIVE = { url: '', key: '' };
+/* Visitor analytics (GoatCounter, free). Your private dashboard: https://sathyasrij.goatcounter.com
+   Counts only on the real site, never in previews. */
+const GOAT = 'sathyasrij';
 
 const $l = id => document.getElementById(id);
 const pill = $l('live'), layer = $l('cursors'), nowEl = $l('liveNow'), visEl = $l('liveVis');
 const demo = new URLSearchParams(location.search).has('livedemo');
+const onSite = /(^|\.)github\.io$/.test(location.hostname);
 if ((LIVE.url && LIVE.key) || demo) start();
+if (GOAT && onSite) goat();
+function goat(){
+  const sc=document.createElement('script'); sc.async=true; sc.src='https://gc.zgo.at/count.js';
+  sc.dataset.goatcounter=`https://${GOAT}.goatcounter.com/count`; document.head.appendChild(sc);
+  fetch(`https://${GOAT}.goatcounter.com/counter/TOTAL.json`).then(r=>r.ok?r.json():null).then(d=>{
+    const n=d&&parseInt(String(d.count).replace(/[^0-9]/g,''),10); if(!n) return;
+    if(LIVE.url&&LIVE.key){ setVisits(n); return; }
+    pill.hidden=false; pill.classList.add('solo'); nowEl.textContent='👀 '+fmt(n)+' visits';
+    pill.setAttribute('aria-label',`${n.toLocaleString()} visits to this site so far`);
+  }).catch(()=>{});
+}
 
 function fmt(n){ return n >= 1e4 ? (n/1e3).toFixed(0)+'k' : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,'')+'k' : String(n); }
 function me(){
@@ -3075,7 +3089,7 @@ async function start(){
 
   // visit counter: counts each browser once
   const seen = localStorage.getItem('liveSeen') === '1';
-  client.rpc('bump_visits', { inc: !seen }).then(({data,error})=>{ if(!error){ setVisits(Number(data)); if(!seen) try{localStorage.setItem('liveSeen','1');}catch{} } });
+  if(!GOAT||!onSite) client.rpc('bump_visits', { inc: !seen }).then(({data,error})=>{ if(!error){ setVisits(Number(data)); if(!seen) try{localStorage.setItem('liveSeen','1');}catch{} } });
 
   const ch = client.channel('desk', { config:{ presence:{ key:self.id }, broadcast:{ self:false } } });
   ch.on('presence',{event:'sync'},()=>{
