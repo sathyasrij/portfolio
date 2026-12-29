@@ -105,26 +105,48 @@ function pick(p, n) {
 $('#counts').innerHTML = COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('');
 
 /* 11:00 AM: the ladder. Scrolling climbs it, one rung per chapter, second year to now */
-const RUNGS = [...MILES, ['And next?', 'Your team?', 'I’m open to new roles. The next rung could be the one we build together.']];
-const top1 = RUNGS.length - 1, climb = $('#climb'), ladder = $('#ladder'), climber = $('#climber'), journey = $('#journey');
-ladder.innerHTML = RUNGS.map(([k, h], i) => `<button type="button" class="rung${i === top1 ? ' next' : ''}" data-i="${i}" style="--i:${i}" aria-label="Climb to ${esc(k)}: ${esc(h)}"><span>${esc(k)}</span></button>`).join('');
-$('#steps').innerHTML = RUNGS.map(([k, h, t, logo], i) => `<li><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}</p>${logo ? `<div class="logos">${[logo].flat().map(l => `<img src="${l.img}" alt="" loading="lazy">`).join('')}</div>` : ''}${/Cybernaut/.test(h) ? '<button type="button" class="link" data-go="classroom">See the classroom</button>' : i === top1 ? '<a class="btn" href="#contact">Talk to me</a>' : ''}</li>`).join('');
-journey.style.setProperty('--n', RUNGS.length);
+const top1 = CLIMB.length - 1, climb = $('#climb'), ladder = $('#ladder'), climber = $('#climber'), journey = $('#journey'), scene3d = $('#climbStage');
+ladder.innerHTML = CLIMB.map(([k, role, org], i) => `<button type="button" class="rung${i === top1 ? ' next' : ''}" data-i="${i}" style="--i:${i}" aria-label="Climb to ${esc(k)}: ${esc(role)}, ${esc(org)}"><span>${esc(k)}</span></button>`).join('');
+$('#steps').innerHTML = CLIMB.map(([k, role, org], i) => {
+  const [, , t, logo] = MILES[i] || [, , 'The next rung could be the one we build together.'];
+  return `<li><div class="org">${logo ? `<span>${[logo].flat().map(l => `<img src="${l.img}" alt="">`).join('')}</span>` : ''}<b>${esc(org)}</b><small>${esc(k)}</small></div><h3>${esc(role)}</h3><p>${esc(t)}</p>${org === 'Cybernaut' ? '<button type="button" class="link" data-go="classroom">See the classroom</button>' : i === top1 ? '<a class="btn" href="#contact">Talk to me</a>' : ''}</li>`;
+}).join('');
+journey.style.setProperty('--n', CLIMB.length);
 const rungs = $$('.rung'), steps = $$('#steps li');
-let rung = -1;
-function climbTo() {
-  const r = journey.getBoundingClientRect(), room = r.height - innerHeight;
-  if (r.top > innerHeight || r.bottom < 0) return;
-  const p = Math.min(1, Math.max(0, -r.top / room)) * top1, f = p % 1, e = f < .25 ? 0 : f > .75 ? 1 : (f - .25) * 2, at = Math.floor(p) + e * e * (3 - 2 * e);
-  ladder.style.setProperty('--at', at.toFixed(3));
-  climber.style.transform = `translate(calc(-50% + ${(Math.cos(at * Math.PI) * 17).toFixed(1)}px),-100%) translateY(${(-Math.sin(at % 1 * Math.PI) * 16).toFixed(1)}px) rotate(${(Math.sin(at * Math.PI) * 9).toFixed(1)}deg)`;
-  const n = Math.round(at);
+let rung = -1, at = 0, figure = null, looping = false, before = 0;
+const near = () => { const r = journey.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+function goal() {
+  const r = journey.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))) * top1, f = p % 1, e = f < .2 ? 0 : f > .8 ? 1 : (f - .2) / .6;
+  return Math.floor(p) + e * e * (3 - 2 * e);
+}
+function pose(now) {
+  const n = Math.round(at); ladder.style.setProperty('--at', at.toFixed(4));
+  if (figure) figure.draw(at * 2, n, now / 1000, calm);
+  else climber.style.transform = `translate(calc(-50% + ${(Math.cos(at * Math.PI) * 17).toFixed(1)}px),-100%) translateY(${(-Math.sin(at % 1 * Math.PI) * 16).toFixed(1)}px)`;
   if (n === rung) return; rung = n;
   rungs.forEach((b, i) => { b.classList.toggle('done', i <= n); b.classList.toggle('on', i === n); });
   steps.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('below', i < n); });
 }
+// she follows the scroll at a climbing pace, and keeps breathing while you read
+function climbing(now) {
+  if (!near()) { looping = false; return; }
+  const dt = Math.min(.05, Math.max(0, now - before) / 1000); before = now;
+  const gap = goal() - at; at = calm || Math.abs(gap) < .0005 ? goal() : at + gap * (1 - Math.exp(-dt * 7));
+  pose(now); if (calm) looping = false; else requestAnimationFrame(climbing);
+}
+const wake = () => { if (!looping && near()) { looping = true; before = performance.now(); requestAnimationFrame(climbing); } };
 ladder.addEventListener('click', e => { const b = e.target.closest('.rung'); if (b) scrollTo({top: journey.offsetTop + b.dataset.i / top1 * (journey.offsetHeight - innerHeight) + 1}); });
-addEventListener('scroll', climbTo, {passive: true}); addEventListener('resize', climbTo); climbTo();
+function fit() {
+  const h = climb.clientHeight, small = innerWidth <= 860, foot = small ? .53 : .84, u = small ? Math.min(74, h * .078) : Math.min(132, h * .132);
+  if (figure) { climb.style.setProperty('--g', u * 2 + 'px'); climb.style.setProperty('--foot', foot * 100 + '%'); climb.style.setProperty('--u', u + 'px'); figure.size(scene3d.clientWidth, h, u, foot); }
+  wake();
+}
+addEventListener('scroll', wake, {passive: true}); addEventListener('resize', fit); pose(0);
+// the 3D figure loads as you get close; without WebGL the photo climbs instead
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return; io.disconnect();
+  import('./figure.js').then(m => { figure = m.createFigure(scene3d, CLIMB.length); climb.classList.add('three'); fit(); }).catch(() => { figure = null; climb.classList.remove('three'); });
+}, {rootMargin: '1800px 0px'}).observe(journey);
 
 /* 12:00 PM: pick a tool, read what it's for */
 const chips = (el, n) => el.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === n));

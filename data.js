@@ -6,6 +6,19 @@ const LINKS = {
   "instagram": "https://www.instagram.com/sathyasriuxui/"
 };
 
+// the ladder, one line per rung: [when, role, where]. The story for each is in MILES below, same order
+const CLIMB = [
+  ["Second year", "Mentor, already", "PyLamp CSE club"],
+  ["Self-taught", "Learning design", "Freelance"],
+  ["2021", "UI/UX intern", "Snatched"],
+  ["2022", "UI/UX intern", "Xfluence"],
+  ["2022", "Design intern", "RedPositive Services"],
+  ["Final year", "UX/UI trainee", "TIF"],
+  ["Next", "Junior designer", "TIF, Heylevo"],
+  ["Alongside", "UI/UX mentor", "Cybernaut"],
+  ["Now", "Senior designer, design and growth", "TIF, Heylevo"],
+  ["And next?", "Your team?", "Open to new roles"]
+];
 const MILES = [
   [
     "Second year",
