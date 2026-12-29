@@ -218,39 +218,48 @@ const COUNTS = [
 const TOOLS = [
   [
     "Figma · FigJam · Make",
-    "Design, gathering inspiration, creating flows, and quick prototypes with Figma Make"
+    "Design, gathering inspiration, creating flows, and quick prototypes with Figma Make",
+    ["tools/figma.svg"]
   ],
   [
     "Notion · Coda · Docs",
-    "Design documentation and research notes"
+    "Design documentation and research notes",
+    ["tools/notion.svg", "tools/coda.svg", "tools/docs.svg"]
   ],
   [
     "Slack · Meet · Zoom",
-    "Talking with the team"
+    "Talking with the team",
+    ["tools/slack.svg", "tools/meet.svg", "tools/zoom.svg"]
   ],
   [
     "Canva",
-    "Creatives, video edits and making videos"
+    "Creatives, video edits and making videos",
+    ["tools/canva.svg"]
   ],
   [
     "Claude + Claude Code",
-    "Designing, building websites, video editing"
+    "Designing, building websites, video editing",
+    ["tools/claude.svg", "tools/claudecode.svg"]
   ],
   [
     "HeyGen · ElevenLabs",
-    "Avatar-based videos and voiceovers"
+    "Avatar-based videos and voiceovers",
+    ["tools/heygen.svg", "tools/elevenlabs.svg"]
   ],
   [
     "Heylevo + Claude Code",
-    "Website creation, launches, event handling"
+    "Website creation, launches, event handling",
+    ["logos/heylevo.webp", "tools/claudecode.svg"]
   ],
   [
     "ChatGPT · Gemini",
-    "Content writing, UI testing, brainstorming"
+    "Content writing, UI testing, brainstorming",
+    ["tools/chatgpt.svg", "tools/gemini.svg"]
   ],
   [
     "Perplexity",
-    "Deep research"
+    "Deep research",
+    ["tools/perplexity.svg"]
   ]
 ];
 

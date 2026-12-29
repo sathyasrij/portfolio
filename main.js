@@ -1,6 +1,7 @@
 /* A day with Sathyasri. Content lives in data.js, looks in style.css. */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = {get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }};
 const work = id => WORK.find(w => w.id === id);
@@ -102,19 +103,75 @@ function pick(p, n) {
 }
 
 $('#counts').innerHTML = COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('');
-$('#miles').innerHTML = [...MILES].reverse().map(([k, h, t]) => `<li><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}${/Cybernaut/.test(h) ? ' <button type="button" class="link" style="min-height:0" data-go="classroom">See the classroom</button>' : ''}</p></li>`).join('');
-$('#tools').innerHTML = TOOLS.map(([n, t]) => `<div><dt>${esc(n)}</dt><dd>${esc(t)}</dd></div>`).join('');
+
+/* 11:00 AM: the ladder. Scrolling climbs it, one rung per chapter, second year to now */
+const RUNGS = [...MILES, ['And next?', 'Your team?', 'I’m open to new roles. The next rung could be the one we build together.']];
+const top1 = RUNGS.length - 1, climb = $('#climb'), ladder = $('#ladder'), climber = $('#climber'), journey = $('#journey');
+ladder.innerHTML = RUNGS.map(([k, h], i) => `<button type="button" class="rung${i === top1 ? ' next' : ''}" data-i="${i}" style="--i:${i}" aria-label="Climb to ${esc(k)}: ${esc(h)}"><span>${esc(k)}</span></button>`).join('');
+$('#steps').innerHTML = RUNGS.map(([k, h, t, logo], i) => `<li><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}</p>${logo ? `<div class="logos">${[logo].flat().map(l => `<img src="${l.img}" alt="" loading="lazy">`).join('')}</div>` : ''}${/Cybernaut/.test(h) ? '<button type="button" class="link" data-go="classroom">See the classroom</button>' : i === top1 ? '<a class="btn" href="#contact">Talk to me</a>' : ''}</li>`).join('');
+journey.style.setProperty('--n', RUNGS.length);
+const rungs = $$('.rung'), steps = $$('#steps li');
+let rung = -1;
+function climbTo() {
+  const r = journey.getBoundingClientRect(), room = r.height - innerHeight;
+  if (r.top > innerHeight || r.bottom < 0) return;
+  const p = Math.min(1, Math.max(0, -r.top / room)) * top1, f = p % 1, e = f < .25 ? 0 : f > .75 ? 1 : (f - .25) * 2, at = Math.floor(p) + e * e * (3 - 2 * e);
+  ladder.style.setProperty('--at', at.toFixed(3));
+  climber.style.transform = `translate(calc(-50% + ${(Math.cos(at * Math.PI) * 17).toFixed(1)}px),-100%) translateY(${(-Math.sin(at % 1 * Math.PI) * 16).toFixed(1)}px) rotate(${(Math.sin(at * Math.PI) * 9).toFixed(1)}deg)`;
+  const n = Math.round(at);
+  if (n === rung) return; rung = n;
+  rungs.forEach((b, i) => { b.classList.toggle('done', i <= n); b.classList.toggle('on', i === n); });
+  steps.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('below', i < n); });
+}
+ladder.addEventListener('click', e => { const b = e.target.closest('.rung'); if (b) scrollTo({top: journey.offsetTop + b.dataset.i / top1 * (journey.offsetHeight - innerHeight) + 1}); });
+addEventListener('scroll', climbTo, {passive: true}); addEventListener('resize', climbTo); climbTo();
+
+/* 12:00 PM: pick a tool, read what it's for */
+const chips = (el, n) => el.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+const over = (el, fn) => { let was = -1; for (const ev of ['pointerover', 'focusin', 'click']) el.addEventListener(ev, e => { const b = e.target.closest('button[data-i]'); if (b && +b.dataset.i !== was) fn(was = +b.dataset.i); }); fn(was = 0); };
+const words = t => esc(t).split(' ').map((w, i) => `<span style="--w:${i}">${w}</span>`).join(' ');
+$('#tools').innerHTML = TOOLS.map(([n, , ls], i) => `<button type="button" data-i="${i}"><span class="ics">${ls.map(l => `<img src="${l}" alt="">`).join('')}</span>${esc(n)}</button>`).join('');
+over($('#tools'), i => { chips($('#tools'), i); $('#toolSay').innerHTML = words(TOOLS[i][1] + '.'); });
+
 $('#works').innerHTML = ['heylevo', 'dashboards', 'munchmate', 'websites', 'grade', 'desk'].map(id => { const w = work(id); return `<button type="button" class="work rv" data-go="${id}"><span class="shot">${clip(w.clip)}</span><b>${esc(w.name)}</b><small>${esc(w.kind)}</small></button>`; }).join('');
 $('#strip').innerHTML = TALK_PICS.map(([s, c, p]) => `<figure><img src="${s}" alt="${esc(c)}" loading="lazy"${p ? ` style="object-position:${p}"` : ''}><figcaption>${esc(c.replace(' ✦', ''))}</figcaption></figure>`).join('');
-$('#winsList').innerHTML = AWARDS.map(([k, h, t], i) => `<div class="rv"><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}</p>${i ? '' : '<button type="button" class="link" data-pic="proof/topmate-top25.webp">See the list</button>'}</div>`).join('');
-$('#books').innerHTML = BOOKS.map(b => `<a href="${b.link}" target="_blank" rel="noopener"><img src="${b.img}" alt="" loading="lazy"><b>${esc(b.title)}</b><span>${esc(b.note)}</span></a>`).join('');
-$('#nature').innerHTML = PHOTOS.map(([f, c]) => `<button type="button" data-pic="nature/${f}.webp" aria-label="${esc(c)}, see it big"><img src="nature/${f}-sq.webp" alt="${esc(c)}" loading="lazy"></button>`).join('');
+const WINPIC = ['proof/topmate-top25.webp', 'talks/mentor-award.webp', 'talks/aug-5.webp'];
+$('#winsList').innerHTML = AWARDS.map(([k, h, t], i) => `<button type="button" class="win" data-pic="${WINPIC[i]}" data-tip="${WINPIC[i]}"><small>${esc(k)}</small><b>${esc(h)}</b><span>${esc(t)}</span></button>`).join('');
+$('#books').innerHTML = BOOKS.map((b, i) => `<button type="button" data-i="${i}" aria-label="${esc(b.title)}, ${esc(b.author)}"><img src="${b.img}" alt="" loading="lazy"></button>`).join('');
+over($('#books'), i => { const b = BOOKS[i]; chips($('#books'), i); $('#take').innerHTML = `<p class="say">${words(b.note)}</p><p>${esc(b.title)}, ${esc(b.author)}. <a href="${b.link}" target="_blank" rel="noopener">Get it on Amazon ↗</a></p>`; });
+$('#nature').innerHTML = PHOTOS.map(([f, c], i) => `<button type="button" data-i="${i}" data-pic="nature/${f}.webp" aria-label="${esc(c)}, see it big"><img src="nature/${f}.webp" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span></button>`).join('');
+let opened = 0; over($('#nature'), i => { chips($('#nature'), i); opened = performance.now(); });
+// on touch the first tap opens the slice, the next one shows the photo big
+$('#nature').addEventListener('click', e => { if (!mouse && performance.now() - opened < 600) e.stopPropagation(); });
 $('#links').innerHTML = `<li><a href="mailto:${EMAIL}?subject=Working%20together">Email<span>${EMAIL}</span></a></li><li><button type="button" id="copy">Copy my email<span id="copied"></span></button></li><li><a href="${LINKS.linkedin}" target="_blank" rel="noopener">LinkedIn<span>sathyasri-jegan ↗</span></a></li><li><a href="${LINKS.instagram}" target="_blank" rel="noopener">Instagram<span>@sathyasriuxui ↗</span></a></li><li><a href="https://topmate.io/sathyasri_jegan" target="_blank" rel="noopener">Book a design talk<span>Topmate ↗</span></a></li>`;
 $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(EMAIL); $('#copied').textContent = 'Copied'; } catch { $('#copied').textContent = EMAIL; } });
 
 let qi = 0;
-const quote = d => { qi = (qi + d + FEATURED.length) % FEATURED.length; const [n, r, t] = QUOTES[FEATURED[qi]], q = $('#quote'); q.classList.remove('in'); void q.offsetWidth; q.classList.add('in'); q.innerHTML = `<blockquote>${esc(t)}</blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}</span></figcaption>`; };
+const quote = d => { qi = (qi + d + FEATURED.length) % FEATURED.length; const [n, r, t] = QUOTES[FEATURED[qi]], q = $('#quote'); q.classList.remove('in'); void q.offsetWidth; q.classList.add('in'); q.innerHTML = `<blockquote>${words(t)}</blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}</span></figcaption>`; };
 quote(0); $('#qn').addEventListener('click', () => quote(1)); $('#qp').addEventListener('click', () => quote(-1)); $('#qa').addEventListener('click', () => go('messages'));
+
+/* the numbers count up as they arrive */
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return; io.disconnect(); if (calm) return;
+  const t0 = performance.now(), dds = $$('#counts dd');
+  (function step(t) { const k = Math.min(1, Math.max(0, (t - t0) / 1400)); dds.forEach((d, i) => { d.textContent = Math.max(1, Math.round(COUNTS[i][0] * (1 - (1 - k) ** 3))) + COUNTS[i][1]; }); if (k < 1) requestAnimationFrame(step); })(t0);
+}, {threshold: .5}).observe($('#counts'));
+
+/* a small round label follows the mouse over work, and a photo over the wins */
+const tip = $('#tip');
+if (mouse) addEventListener('pointermove', e => {
+  const w = e.target.closest?.('.work,.win'); tip.classList.toggle('on', !!w);
+  if (w) { const pic = w.dataset.tip; tip.classList.toggle('pic', !!pic); if (tip.dataset.k !== (pic || 'open')) { tip.dataset.k = pic || 'open'; tip.innerHTML = pic ? `<img src="${pic}" alt="">` : 'open'; } tip.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; }
+  const c = e.target.closest?.('#contact'); if (c) { document.documentElement.style.setProperty('--mx', e.clientX + 'px'); document.documentElement.style.setProperty('--my', e.clientY + 'px'); }
+}, {passive: true});
+addEventListener('scroll', () => tip.classList.remove('on'), {passive: true});
+
+/* the faces: drag the strip along */
+const strip = $('#strip'); let sx = null;
+strip.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { sx = e.clientX; strip.classList.add('drag'); } });
+addEventListener('pointermove', e => { if (sx !== null) { strip.scrollLeft -= e.clientX - sx; sx = e.clientX; } });
+addEventListener('pointerup', () => { sx = null; strip.classList.remove('drag'); });
+strip.addEventListener('dragstart', e => e.preventDefault());
 
 /* the clock and the light follow the scroll */
 const hours = $$('main > *'), links = $$('.dock a');
@@ -128,7 +185,7 @@ function ground() {
   const n = hours[hours.indexOf(h) + 1], r = h.getBoundingClientRect(), k = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - mid)));
   const m = n ? min(h) + Math.floor(Math.max(0, min(n) - min(h) - 1) * k / 5) * 5 : min(h);
   $('#time').textContent = `${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
-  const cur = {rise: 'rise', about: 'about', journey: 'about', work: 'work', contact: 'contact'}[h.id];
+  const cur = {rise: 'rise', about: 'about', journey: 'about', kit: 'about', work: 'work', contact: 'contact'}[h.id];
   links.forEach(a => a.hash === '#' + cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 let tick = 0; const onScroll = () => { tick ||= requestAnimationFrame(() => { tick = 0; ground(); }); };

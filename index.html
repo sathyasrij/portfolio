@@ -52,11 +52,20 @@
   </section>
 
   <!-- 11:00 AM -->
-  <section id="journey" data-t="11:00 AM" data-n="The ruler" data-g="white">
-    <h2>My journey, so far</h2>
-    <ol class="miles" id="miles"></ol>
-    <h3 class="sub">Tools I use</h3>
-    <dl class="tools" id="tools"></dl>
+  <section id="journey" data-t="11:00 AM" data-n="The ladder" data-g="white">
+    <div class="climb" id="climb">
+      <h2>My journey, so far</h2>
+      <div class="ladder" id="ladder"></div>
+      <img class="climber" id="climber" src="video/intro-face.webp" alt="">
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <!-- 12:00 PM -->
+  <section id="kit" data-t="12:00 PM" data-n="The toolkit" data-g="cream">
+    <h2 class="small">Tools I use</h2>
+    <p class="say" id="toolSay" aria-live="polite"></p>
+    <div class="kit" id="tools" role="group" aria-label="Tools, pick one to see what I use it for"></div>
   </section>
 
   <!-- 1:00 PM -->
@@ -88,7 +97,8 @@
   <section id="off" data-t="7:00 PM" data-n="Off the clock" data-g="dusk">
     <h2>Watching the world helps me design for it.</h2>
     <h3 class="sub">Books I keep going back to</h3>
-    <div class="books" id="books"></div>
+    <div class="books" id="books" role="group" aria-label="Pick a book to see my takeaway"></div>
+    <div class="take" id="take" aria-live="polite"></div>
     <h3 class="sub">Noticing nature, one photo at a time</h3>
     <div class="nature" id="nature"></div>
   </section>
@@ -124,6 +134,7 @@
     <p><a href="#rise">Back to 5:30 AM</a><a href="desk/">Visit my original desk, and colour it</a></p>
   </footer>
 </main>
+<div class="tip" id="tip" aria-hidden="true"></div>
 
 <div class="frame" aria-hidden="true"></div>
 <nav class="dock" id="dock" aria-label="Menu"><a href="#rise">home</a><a href="#work">work</a><a href="#about">about</a><a href="#contact">contact</a></nav>
