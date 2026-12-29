@@ -65,10 +65,59 @@ for (const ev of ['pointerover', 'focusin']) $('#list').addEventListener(ev, e =
 $('#list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(RING[b.dataset.i].id); });
 
 /* ---------- the rest of the day ---------- */
-$('#counts').innerHTML = COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('');
-$('#chapters').innerHTML = SKETCH.map(s => `<div class="rv"><small>${esc(s.k)}</small><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p></div>`).join('');
+/* a notebook: one open spread at a time. pages = [{tab, left, right}] */
+function book(el, pages, named) {
+  let at = 0, busy = false;
+  el.innerHTML = `<div class="turns"><button type="button" class="arr" data-d="-1" aria-label="Previous page">←</button>${named ? `<div class="tabs">${pages.map((p, i) => `<button type="button" data-p="${i}">${esc(p.tab)}</button>`).join('')}</div>` : ''}<span class="count${named ? ' few' : ''}" aria-live="polite"></span><button type="button" class="arr" data-d="1" aria-label="Next page">→</button></div>
+    <div class="spread"><div class="pg l"></div><div class="pg r"></div><i class="leaf" aria-hidden="true"></i></div>`;
+  const [l, r] = el.querySelectorAll('.pg'), leaf = el.querySelector('.leaf');
+  const put = () => {
+    l.innerHTML = pages[at].left; r.innerHTML = pages[at].right; r.classList.toggle('blank', !pages[at].right);
+    el.querySelectorAll('[data-p]').forEach((b, i) => b.setAttribute('aria-current', i === at));
+    el.querySelector('.count').textContent = `Page ${at + 1} of ${pages.length}`;
+    el.querySelector('[data-d="-1"]').disabled = !at; el.querySelector('[data-d="1"]').disabled = at === pages.length - 1;
+    el.querySelectorAll('.pick').forEach(p => pick(p, 0));
+  };
+  const turn = n => {
+    if (busy || n === at || n < 0 || n >= pages.length) return;
+    const fwd = n > at; at = n;
+    if (calm || innerWidth < 861) return put();
+    busy = true;
+    const f = fwd ? [0, -180] : [-180, 0];
+    leaf.style.display = 'block';
+    leaf.animate(f.map(d => ({transform: `rotateY(${d}deg)`})), {duration: 750, easing: 'cubic-bezier(.45,.05,.3,1)'}).onfinish = () => { leaf.style.display = ''; busy = false; };
+    setTimeout(put, 330);
+  };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-d],[data-p],[data-k]'); if (!b) return;
+    if (b.dataset.k) return pick(b.closest('.pick'), +b.dataset.k);
+    turn(b.dataset.d ? at + +b.dataset.d : +b.dataset.p);
+  });
+  put();
+}
+/* on a page: tap one thing, read one note */
+const picker = (items, cls) => `<div class="pick ${cls}"><div class="keys">${items.map((x, i) => `<button type="button" data-k="${i}">${x.key}</button>`).join('')}</div>${items.map(x => `<div class="note" hidden>${x.note}</div>`).join('')}</div>`;
+function pick(p, n) {
+  p.querySelectorAll('[data-k]').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  p.querySelectorAll('.note').forEach((b, i) => { b.hidden = i !== n; });
+}
+
 const AR = {landscape: .77, rose: .81, city: 1.04, fuchsia: 1.475, beach: 1.5, hoverboard: 1.35, plate: 1.55};
-$('#art').innerHTML = MYART.map(([f, c]) => `<button type="button" style="--a:${AR[f]}" data-pic="work/art/${f}.webp" aria-label="See my ${f} drawing big"><img src="work/art/${f}.webp" alt="${esc(f)}, ${esc(c)}" loading="lazy" style="aspect-ratio:${AR[f]}"></button>`).join('');
+const RIGHT = [
+  `<div class="art">${MYART.map(([f, c]) => `<button type="button" data-pic="work/art/${f}.webp" aria-label="See my ${f} drawing big"><img src="work/art/${f}.webp" alt="${esc(f)}, ${esc(c)}" loading="lazy" style="aspect-ratio:${AR[f]}"></button>`).join('')}</div><p class="cap">from pencil to digital</p>`,
+  `<pre class="code">function solve(problem) {
+  think();
+  code();
+  debug();
+  debug(); // again
+  return true;
+}
+
+// but something’s missing?</pre>`,
+  '<p class="say">“Have you heard of UX design? It’s literally you.”</p><p class="cap">ring ring…</p>',
+  `<dl class="counts">${COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('')}</dl>`
+];
+book($('#story'), SKETCH.map((s, i) => ({tab: s.h, left: `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${i === 3 ? '<p>Now I lead design and growth for Heylevo: from its first design system to a live product, and the content that helps people adopt it.</p>' : ''}`, right: RIGHT[i]})), true);
 $('#miles').innerHTML = [...MILES].reverse().map(([k, h, t]) => `<li><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}${/Cybernaut/.test(h) ? ' <button type="button" class="link" style="min-height:0" data-go="classroom">See the classroom</button>' : ''}</p></li>`).join('');
 $('#tools').innerHTML = TOOLS.map(([n, t]) => `<div><dt>${esc(n)}</dt><dd>${esc(t)}</dd></div>`).join('');
 $('#works').innerHTML = ['heylevo', 'dashboards', 'munchmate', 'websites', 'grade', 'desk'].map(id => { const w = work(id); return `<button type="button" class="work rv" data-go="${id}"><span class="shot">${clip(w.clip)}</span><b>${esc(w.name)}</b><small>${esc(w.kind)}</small></button>`; }).join('');
@@ -140,13 +189,27 @@ function caseStudy(w) {
   let h = `<h2>${esc(w.name)}</h2><p class="big">${esc(w.lede)}</p><div class="cover"><span class="shot">${clip(w.clip)}</span></div>`;
   if (w.facts) h += `<dl class="facts">${w.facts.map(([a, t]) => `<div><dt>${esc(a)}</dt><dd>${esc(t)}</dd></div>`).join('')}</dl>`;
   if (w.nums) h += nums(w.nums.map(([a, t]) => [t, a]));
-  if (w.blocks) h += w.blocks.map(block).join('');
+  if (w.id === 'desk') h += '<div class="book" id="deskbook" role="group" aria-label="The story of this project, page by page"></div>';
+  else if (w.blocks) h += w.blocks.map(block).join('');
   if (w.secs) h += w.secs.map(([t, p]) => block({h: t, p})).join('');
   if (w.nda) h += nda('The full case study is under NDA', 'Heylevo is a live product, so the research, Figma files, flows and numbers stay private here. I’m happy to walk you through all of it, from the first component to adoption, on a quick call.', w.name);
   if (w.prods) h += PRODS.map(p => `<section class="blk"><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p>${esc(p.did)}</p>${p.web ? fig([p.web, `The ${p.name} homepage`, 1200, 633]) : ''}${p.shots ? `<div class="phones">${p.shots.map(s => `<img src="${s}" alt="A screen from the ${esc(p.name)} app" loading="lazy">`).join('')}</div>` : ''}<div class="after" style="margin-top:28px">${out(p.link, p.linkLabel)}</div></section>`).join('') + nda('The flows themselves are under NDA', 'These are live client products, so the detailed screens and dashboards stay private here. I’m happy to walk you through them, and how I designed them, on a quick call.', 'dashboards');
   if (w.sites) h += `<div class="sites">${SITES.map(([n, d, u, im, by, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><span class="shot">${SITECLIP[im] ? clip(SITECLIP[im]) : `<img src="work/websites/${im}.webp" alt="" loading="lazy">`}</span><b>${esc(n)}</b><span>${esc(t)}</span><i>${by === 'TIF' ? 'Designed at TIF' : by === 'Heylevo' ? 'Built with Heylevo' : 'Freelance'}, visit ${esc(d)} ↗</i></a>`).join('')}</div>`;
   h += '<div class="after">' + (w.proto ? out(w.proto, w.protoLabel || 'Try the Figma prototype ↗') : '') + (w.site ? out(w.site, 'Visit the live site ↗') : '') + '</div>';
   return h;
+}
+/* the desk case study, written in the notebook */
+const photo = ([im, t]) => `<figure><button type="button" data-pic="${im}" aria-label="See it big: ${esc(t)}"><img src="${im}" alt="${esc(t)}" loading="lazy"></button><figcaption>${esc(t)}</figcaption></figure>`;
+function deskPage(k) {
+  const objs = a => picker(a.map(([h, t, im]) => ({key: `<img src="${im}" alt="${esc(h)}">`, note: `<b>${esc(h)}</b><p>${esc(t)}</p>`})), `things n${a.length}`);
+  const right = k.process ? picker(k.process.map(([im, h, t]) => ({key: esc(h.replace(/^\d · /, '')), note: photo([im, t])})), 'words')
+    : k.feats ? objs(k.feats) : k.objs ? objs(k.objs)
+    : k.day ? `<ul class="hours">${k.day.map(([t, n]) => `<li><span>${esc(t)}</span>${esc(n)}</li>`).join('')}</ul>`
+    : k.light ? `<div class="four">${k.light.map(([im, n, t]) => photo([im, `${n}, ${t}`])).join('')}</div>`
+    : k.iters ? picker(k.iters.map(i => ({key: esc(i.n.split(' · ')[0]), note: (i.steps ? `<div class="four">${i.steps.map(photo).join('')}</div>` : i.ai ? `<div class="four">${[[i.bi, i.a], [i.ai, i.z]].filter(x => x[0]).map(photo).join('')}</div>` : '') + (i.li ? li(i.li) : '') + (i.y ? `<p class="why">${esc(i.y)}</p>` : '')})), 'words')
+    : k.stats ? `<dl class="counts">${k.stats.map(([n, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>`
+    : k.li ? li(k.li) : '';
+  return {tab: k.h, left: `<h3>${esc(k.h)}</h3>${ps(k.p)}`, right};
 }
 const PAGES = {
   messages: () => `<h2>Kind words</h2><div class="msgs">${QUOTES.map(([n, r, t]) => `<figure><blockquote>${esc(t)}</blockquote><figcaption>${esc(n)} <span>${esc(r)}</span></figcaption></figure>`).join('')}</div>`,
@@ -161,7 +224,9 @@ function route() {
   const id = location.hash.slice(1), w = work(id);
   if (!w && !PAGES[id]) { if (sheet.open) sheet.close(); return; }
   $('#page').innerHTML = w ? caseStudy(w) : PAGES[id]();
+  if (id === 'desk') book($('#deskbook'), w.blocks.map(deskPage));
   sheet.setAttribute('aria-label', w ? w.name : id);
+  sheet.classList.toggle('desk', id === 'desk');
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0; document.body.style.overflow = 'hidden'; vids.forEach(v => play(v, false)); heroOn = false;
   sheet.querySelectorAll('video').forEach(v => seen.observe(v));

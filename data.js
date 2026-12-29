@@ -20,7 +20,7 @@ const SKETCH = [
   {
     "k": "One afternoon",
     "h": "Then, a phone call",
-    "p": "One day I felt I was missing something. A phone call with my friends changed everything: \"Have you heard of UX design?\""
+    "p": "One day I felt I was missing something. A phone call with my friends changed everything:"
   },
   {
     "k": "Now",
