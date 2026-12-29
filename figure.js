@@ -1,6 +1,6 @@
 /* Sathyasri in 3D, climbing her ladder. One unit = the gap between two rungs; a chapter is two rungs. */
 import * as T from './vendor/three.module.min.js';
-import {makeHead, SKIN} from './her.js';
+import {makeHead, SKIN, skinTone} from './her.js';
 
 const C = {top: '#dfa040', jean: '#332873', lav: '#dad7f4', white: '#fcfbf7', gold: '#d9a441', silver: '#c9ccd6', dark: '#15102e'};
 const YAW = -112 * Math.PI / 180;                       // where we stand: beside her, a little in front
@@ -45,7 +45,8 @@ function props() {
 // chapters:   2nd year  self-taught  Snatched  Xfluence  RedPositive  trainee            junior     mentor   senior     next
 const WEARS = [['cap'], ['cap'], ['bag'], ['bag'], ['bag'], ['cap', 'badge'], ['badge'], ['set'], ['badge'], ['badge']];
 
-export function createFigure(canvas, chapters) {
+/* sheet: she stands on her own, without the ladder, for the character sheet */
+export function createFigure(canvas, chapters, {sheet = false, look = {}} = {}) {
   const gl = new T.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: 'low-power'});
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 60);
@@ -61,20 +62,30 @@ export function createFigure(canvas, chapters) {
   const bar = new T.CylinderGeometry(.05, .05, 1.48, 16); bar.rotateZ(Math.PI / 2);
   for (let i = lo; i <= hi; i++) { const r = mesh(bar, ahead, [0, i, 0]); rungs.push([i, r]); scene.add(r); }
 
+  if (sheet) scene.children.filter(o => o.isMesh).forEach(o => { o.visible = false; });
+
   /* her */
   const skin = mat(SKIN, {roughness: .58}), cloth = new T.MeshStandardMaterial({map: floral(2, 1), roughness: .8}), sleeve = new T.MeshStandardMaterial({map: floral(1, .5), roughness: .8}), jean = mat(C.jean, {roughness: .85}), shoe = mat(C.white), sole = mat('#b3aae6');
   const body = new T.Group(); scene.add(body);
-  const pts = [[.33, -.2], [.335, -.08], [.31, .1], [.262, .32], [.268, .46], [.3, .66], [.305, .8], [.25, .93], [.13, 1.0], [.105, 1.03]].map(p => new T.Vector2(...p));
+  const pts = [[.365, -.2], [.362, -.08], [.325, .1], [.262, .32], [.268, .46], [.3, .66], [.305, .8], [.25, .93], [.13, 1.0], [.105, 1.03]].map(p => new T.Vector2(...p));
   const torso = new T.Group(); body.add(torso);
-  const gold = mat(C.gold, {metalness: .75, roughness: .28}), steel = mat(C.silver, {metalness: .85, roughness: .24});
-  torso.add(mesh(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(48), 48), cloth, null, [1, 1, .74]), ball(.3, jean, [0, -.1, 0], [1.04, .7, .76]), cone(.1, .088, .36, skin, [0, 1.12, -.01]));
+  const gold = mat(C.gold, {metalness: .75, roughness: .28}), steel = mat(C.silver, {metalness: .35, roughness: .3});
+  torso.add(mesh(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(48), 48), cloth, null, [1, 1, .74]), ball(.3, jean, [0, -.16, 0], [.98, .6, .7]), cone(.1, .088, .36, skin, [0, 1.12, -.01]));
   // the open collar, a little skin and the gold chain
-  const vee = new T.Shape(); vee.moveTo(-.085, .13); vee.lineTo(.085, .13); vee.lineTo(0, -.15);
-  const open = mesh(new T.ShapeGeometry(vee), new T.MeshStandardMaterial({color: SKIN, side: T.DoubleSide})); open.position.set(0, .9, -.2); open.rotation.set(.5, Math.PI, 0); open.castShadow = false; torso.add(open);
-  for (const s of [-1, 1]) { const f = new T.Shape(); f.moveTo(0, 0); f.lineTo(.1, .16); f.lineTo(.015, .2); f.lineTo(-.035, .03); const c = mesh(new T.ExtrudeGeometry(f, {depth: .014, bevelSize: .008, bevelThickness: .008, bevelSegments: 2}), cloth, [0, .77, -.262], [-s, 1, 1]); c.rotation.set(.42, 0, 0); torso.add(c); }
-  const chain = ring(.13, .0065, gold, [0, .975, -.035]); chain.rotation.x = Math.PI / 2 - .55; torso.add(chain);
-  const LOOK = .88, LIFT = 1.55, H = makeHead(LOOK, LIFT), neck = new T.Group(); neck.position.set(0, LIFT, -.045); neck.add(H.h); H.h.scale.setScalar(1.1); torso.add(neck);
-  const P = props(), pop = {}; for (const k in P) { (k === 'cap' || k === 'set' ? H.h : torso).add(P[k]); pop[k] = 0; }
+  const line = new T.SplineCurve(pts).getPoints(80), chest = (x, y, out) => { let k = line.findIndex(q => q.y >= y); k = k < 1 ? line.length - 1 : k; const r = Math.max(line[k].x, .1); return V(x, y, -(Math.sqrt(Math.max(.0004, r * r - x * x)) * .74 + out)); };
+  const patch = (m, rows) => { const p = [], ix = [], n = rows[0].length; rows.forEach(l => l.forEach(q => p.push(q.x, q.y, q.z))); for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < n - 1; k++) { const o = i * n + k; ix.push(o, o + n, o + 1, o + 1, o + n, o + n + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(p.filter((_, i) => i % 3 < 2), 2)); g.setIndex(ix); g.computeVertexNormals(); return mesh(g, m); };
+  const steps = [...Array(17)].map((_, i) => i / 16), half = y => .098 * Math.min(1, (y - .7) / .24) ** .85;
+  const open = patch(new T.MeshStandardMaterial({color: SKIN, side: T.DoubleSide, roughness: .7}), steps.map(k => { const y = .702 + k * .29; return [...Array(9)].map((_, i) => chest((i / 4 - 1) * half(y), y, .005)); })); open.castShadow = false; torso.add(open);
+  const band = new T.MeshStandardMaterial({color: '#e6b765', side: T.DoubleSide, roughness: .8});
+  for (const s of [-1, 1]) torso.add(patch(band, steps.map(k => { const y = .69 + k * .3; return [0, .5, 1].map(i => chest(s * (half(Math.max(.7, y)) - .004 + i * .032), y - i * .012, .009 + Math.sin(i * Math.PI) * .008)); })));
+  torso.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3([-1, -.8, -.55, -.28, 0, .28, .55, .8, 1].map(k => chest(k * .092, .845 + k * k * .125, .013))), 40, .0055, 8), gold));
+  const LOOK = sheet ? 0 : .88, LIFT = 1.55, neck = new T.Group(); neck.position.set(0, LIFT, -.045); torso.add(neck);
+  const P = props(), pop = {}; for (const k in P) { torso.add(P[k]); pop[k] = 0; }
+  let H; function restyle(l) {
+    if (H) { neck.remove(H.h); H.h.traverse(o => { if (o.geometry && !Object.values(P).some(g => g.getObjectById(o.id))) o.geometry.dispose(); }); }
+    H = makeHead(LOOK, LIFT, l); H.h.scale.setScalar(1.1); neck.add(H.h); H.h.add(P.cap, P.set); skin.color.set(skinTone(l.skin || 1)); open.material.color.copy(skin.color);
+  }
+  restyle(look);
 
   const LEG = .87, ARM = .62, limbs = [];
   for (const s of [-1, 1]) {                            // s = -1 is her left, the side we see
@@ -140,5 +151,21 @@ export function createFigure(canvas, chapters) {
     const on = WEARS[step] || []; for (const k in P) { const w = on.includes(k) ? 1 : 0; pop[k] += (w - pop[k]) * (still ? 1 : .16); P[k].visible = pop[k] > .02; P[k].scale.setScalar(Math.max(.02, pop[k] * (1 + Math.sin(pop[k] * Math.PI) * .25))); }
     gl.render(scene, cam);
   }
-  return {size, draw};
+  /* one view for the character sheet. turn: 0 front, 90 her left side, 180 back */
+  function stand({turn = 0, cy = 2.2, unit = 100, wear = [], mood = 'smile', wave: hi = false, tilt = 0}) {
+    const yaw = Math.PI + turn * Math.PI / 180, hip = 1.855;
+    cam.left = -W / unit / 2; cam.right = W / unit / 2; cam.top = cy + HH / unit / 2; cam.bottom = cy - HH / unit / 2; cam.updateProjectionMatrix();
+    cam.position.set(Math.sin(yaw) * 20, 0, Math.cos(yaw) * 20); cam.rotation.set(0, yaw, 0);
+    sun.position.set(Math.sin(yaw - .5) * 6, 8, Math.cos(yaw - .5) * 6); sun.target.position.set(0, 2, 0); rim.position.set(Math.sin(yaw + 2.4) * 6, 5, Math.cos(yaw + 2.4) * 6); rim.target.position.set(0, 2, 0);
+    body.position.set(0, hip, 0); torso.rotation.set(0, 0, 0); neck.rotation.set(-.02, 0, tilt); H.sway.set(0, 0, 0); H.mood(mood);
+    for (const {arm, leg} of limbs) {
+      const {s} = arm; a.set(s * .15, hip - .04, 0); b.set(s * .17, .11, 0); reach(a, b, 0, 0, -1, LEG, leg.up, leg.low); leg.foot.position.set(b.x, b.y - .07, b.z - .04); leg.foot.rotation.set(0, s * -.16, 0);
+      const up = hi && s < 0; a.set(s * .275, hip + .83, 0); if (up) b.set(-.82, hip + 1.42, -.2); else b.set(s * .5, hip - .33, -.07);
+      reach(a, b, up ? -.5 : s * .3, up ? -1 : 0, up ? 0 : 1, ARM, arm.up, arm.low);
+      arm.grip.visible = false; arm.flat.visible = true; arm.hand.position.copy(b); arm.hand.quaternion.copy(arm.low.quaternion); arm.hand.rotateY(up ? Math.PI : Math.PI / 2);
+    }
+    for (const k in P) { P[k].visible = wear.includes(k); P[k].scale.setScalar(1); }
+    gl.render(scene, cam);
+  }
+  return {size, draw, stand, restyle};
 }

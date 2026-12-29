@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sathyasri, character sheet</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url(fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#15102e;--soft:#5d5870;--line:rgb(21 16 46/.14);--violet:#332873;--lav:#dad7f4;--cream:#f3eee4;--white:#fcfbf7;--pad:clamp(18px,4vw,64px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--white);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;padding:clamp(28px,4vw,56px) var(--pad) 80px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:360;letter-spacing:-.018em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,72px)}h2{font-size:clamp(26px,2.6vw,38px)}
+header p{color:var(--soft);max-width:56ch;margin-top:14px;font-size:17px}
+section{margin-top:clamp(56px,7vw,104px)}section>p{color:var(--soft);margin-top:8px;max-width:60ch}
+.face{display:grid;grid-template-columns:1fr 1fr minmax(290px,.86fr);gap:16px;margin-top:clamp(28px,3vw,44px)}
+figure{position:relative;min-width:0}figcaption{font-size:15px;color:var(--soft);margin-top:10px}figcaption b{color:var(--ink);font-weight:500}
+.shot{display:block;width:100%;background:var(--cream);border-radius:14px}
+.face .shot{aspect-ratio:5/6;background:var(--lav)}.photo{object-fit:cover;object-position:0 0}
+#live{cursor:grab;touch-action:pan-y}#live:active{cursor:grabbing}
+.row{display:grid;gap:12px;margin-top:26px}
+.turn{background:var(--cream);border-radius:14px;padding:18px 10px 0;grid-template-columns:repeat(5,1fr);gap:0}.turn .shot{background:none;border-radius:0;aspect-ratio:.52}.turn figcaption{border-top:1px solid var(--line);margin:0 -10px;padding:12px 0 16px;text-align:center}
+.four{grid-template-columns:repeat(4,1fr)}.four .shot{aspect-ratio:1}.tall .shot{aspect-ratio:.72}.three{grid-template-columns:repeat(3,1fr)}.three .shot{aspect-ratio:.95}
+.tune{grid-row:span 2;display:flex;flex-direction:column;gap:7px}.tune h2{font-size:26px}.tune>p{color:var(--soft);font-size:15px;margin-bottom:4px}
+.tune label{display:grid;grid-template-columns:104px 1fr;gap:0 12px;align-items:center;font-weight:500;font-size:15px}.tune label span{grid-column:2;display:flex;justify-content:space-between;font-weight:400;font-size:13px;color:var(--soft);margin-top:-4px}
+input[type=range]{width:100%;height:26px;accent-color:var(--violet);margin:0;cursor:pointer}
+button{font:500 15px Geist,sans-serif;min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}button.main{background:var(--ink);color:var(--white);border-color:var(--ink)}button:hover{border-color:var(--ink)}:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#out{width:100%;font:15px/1.45 Geist,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:10px;padding:12px;resize:none;height:72px}
+.send{grid-column:1/3;margin-top:8px}.acts{margin-top:10px}
+.clothes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}.clothes .shot{aspect-ratio:1.25}
+.sw{display:flex;flex-wrap:wrap;gap:22px;margin-top:26px;padding:0;list-style:none}.sw li{display:flex;align-items:center;gap:11px;font-size:15px}.sw i{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+@media(max-width:1000px){.face{grid-template-columns:1fr 1fr}.tune{grid-column:1/-1;grid-row:auto}.send{grid-column:1/-1}}
+@media(max-width:640px){.face{gap:10px}.turn{grid-template-columns:repeat(5,148px);overflow-x:auto}.four{grid-template-columns:1fr 1fr}.three,.clothes{grid-template-columns:1fr 1fr}h1{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Character sheet</h1>
+  <p>This is the 3D you, before she climbs the ladder. Every picture here is the real model, so what you approve is what goes on the site.</p>
+</header>
+
+<div class="face">
+  <figure><canvas class="shot photo" id="photo" width="1000" height="1200" role="img" aria-label="Your hero photo"></canvas><figcaption><b>Your hero photo</b>, the reference</figcaption></figure>
+  <figure><canvas class="shot" id="live" role="img" aria-label="The 3D character's face, drag to turn"></canvas><figcaption><b>The 3D character</b>, drag to turn</figcaption></figure>
+  <form class="tune" id="tune" onsubmit="return false">
+    <h2>Correct her</h2>
+    <p>Move a slider and the whole sheet updates.</p>
+  </form>
+  <div class="send">
+    <textarea id="out" readonly aria-label="Your corrections, to send in the chat"></textarea>
+    <div class="acts"><button type="button" class="main" id="copy">Copy my corrections</button><button type="button" id="reset">Start over</button></div>
+  </div>
+</div>
+
+<section><h2>All the way round</h2><div class="row turn" id="turn"></div></section>
+<section><h2>Head and hair</h2><div class="row four" id="heads"></div></section>
+<section><h2>Expressions</h2><div class="row four" id="moods"></div></section>
+<section><h2>Clothes and colours</h2><div class="clothes" id="clothes"></div><ul class="sw" id="sw"></ul></section>
+<section><h2>What she carries at each stage</h2><div class="row four tall" id="wears"></div></section>
+<section><h2>On the ladder</h2><p>How she'll look once you approve her.</p><div class="row three" id="climb"></div></section>
+
+<script type="module">
+import {createFigure} from './figure.js';
+import {skinTone} from './her.js';
+const $ = q => document.querySelector(q);
+// name, key, ends, how strong one step is
+const SLIDERS = [['Face', 'face', 'narrower', 'wider', .025], ['Jaw', 'jaw', 'rounder', 'slimmer', .22], ['Eyes', 'eyes', 'smaller', 'bigger', .035], ['Eyebrows', 'brows', 'thinner', 'thicker', .09], ['Nose', 'nose', 'narrower', 'wider', .05], ['Lips', 'lips', 'thinner', 'fuller', .08], ['Smile', 'smile', 'smaller', 'wider', .03], ['Skin', 'skin', 'deeper', 'lighter', .04], ['Hair length', 'length', 'shorter', 'longer', .08], ['Hair wave', 'wave', 'straighter', 'wavier', .3], ['Hair volume', 'volume', 'flatter', 'fuller', .3]];
+const at = Object.fromEntries(SLIDERS.map(s => [s[1], 0]));
+$('#tune').insertAdjacentHTML('beforeend', SLIDERS.map(([n, k, a, b]) => `<label>${n}<input type="range" min="-5" max="5" step="1" value="0" data-k="${k}"><span><em style="font-style:normal">${a}</em><em style="font-style:normal">${b}</em></span></label>`).join('') );
+const look = () => Object.fromEntries(SLIDERS.map(([, k, , , f]) => [k, Math.max(.05, 1 + at[k] * f)]));
+const note = () => { const l = SLIDERS.filter(s => at[s[1]]).map(([n, k, a, b]) => `${n}: ${at[k] < 0 ? a : b} by ${Math.abs(at[k])}`); $('#out').value = l.length ? 'Character corrections: ' + l.join(', ') + '.' : 'Nothing changed yet. Your corrections will appear here, ready to paste in our chat.'; };
+
+const im = new Image(); im.src = 'me-cut.webp'; im.decode().then(() => $('#photo').getContext('2d').drawImage(im, 420, 140, 440, 528, 0, 0, 1000, 1200));
+
+const gl = document.createElement('canvas'), her = createFigure(gl, 10, {sheet: true}), views = [];
+const show = (c, fn) => { const w = c.clientWidth, h = c.clientHeight; if (!w) return; her.size(w, h, 1, 1); fn(w, h); c.width = gl.width; c.height = gl.height; c.getContext('2d').drawImage(gl, 0, 0); };
+const put = (el, name, small, fn) => { const f = document.createElement('figure'); f.innerHTML = `<canvas class="shot" role="img" aria-label="${name}"></canvas><figcaption><b>${name}</b>${small ? ', ' + small : ''}</figcaption>`; $(el).append(f); views.push([f.firstChild, fn]); };
+const HEAD = 3.38;
+for (const [n, t] of [['Front', 0], ['Three-quarter', 40], ['Side', 90], ['Back three-quarter', 140], ['Back', 180]]) put('#turn', n, '', (w, h) => her.stand({turn: t, cy: 2.02, unit: h / 4.3}));
+for (const [n, t] of [['Front', 0], ['Three-quarter', 38], ['Side', 90], ['Back', 180]]) put('#heads', n, '', (w, h) => her.stand({turn: t, cy: HEAD - .22, unit: h / 1.95}));
+for (const [n, s, m, t, z] of [['Smiling', 'her usual face', 'smile', -14, .05], ['Laughing', 'when she reaches the top', 'laugh', 12, -.06], ['Thinking', 'learning on her own', 'think', -20, .08], ['Calm', 'listening to a student', 'calm', 14, .03]]) put('#moods', n, s, (w, h) => her.stand({turn: t, cy: HEAD - .05, unit: h / 1.45, mood: m, tilt: z}));
+put('#clothes', 'Mustard top', 'big pink flowers and an open collar', (w, h) => her.stand({turn: 14, cy: 2.42, unit: h / 1.35}));
+put('#clothes', 'Steel watch', 'on the left wrist', (w, h) => her.stand({turn: 80, cy: 1.72, unit: h / .75}));
+put('#clothes', 'Gold bead bracelet', 'on the right wrist', (w, h) => her.stand({turn: -62, cy: 1.72, unit: h / .75}));
+for (const [n, s, p] of [['College', 'graduation cap', ['cap']], ['Internships', 'backpack', ['bag']], ['TIF and Heylevo', 'ID badge', ['badge']], ['Teaching', 'headset', ['set']]]) put('#wears', n, s, (w, h) => her.stand({turn: p[0] === 'bag' ? 62 : 22, cy: 2.9, unit: h / 2.75, wear: p}));
+$('#sw').innerHTML = [['Skin', 'skin'], ['Hair', '#1a1212'], ['Top', '#dfa040'], ['Flowers', '#ecd9e0'], ['Trousers', '#332873'], ['Shoes', '#fcfbf7'], ['Watch', '#c9ccd6'], ['Bracelet and chain', '#d9a441']].map(([n, c]) => `<li><i style="background:${c === 'skin' ? skinTone(1) : c}"></i>${n}</li>`).join('');
+
+const gl2 = document.createElement('canvas'), climber = createFigure(gl2, 10);
+for (const [n, p, s] of [['Reaching up', 2.55, 1], ['Holding on', 8, 4], ['Waving at the top', 18, 9]]) { const f = document.createElement('figure'); f.innerHTML = `<canvas class="shot" role="img" aria-label="${n}"></canvas><figcaption><b>${n}</b></figcaption>`; $('#climb').append(f); f.p = [p, s]; }
+function ladder() { document.querySelectorAll('#climb figure').forEach(f => { const c = f.firstChild, w = c.clientWidth, h = c.clientHeight; climber.size(w, h, h / 5.1, .92); for (let i = 0; i < 2; i++) climber.draw(...f.p, 1, true); c.width = gl2.width; c.height = gl2.height; c.getContext('2d').drawImage(gl2, 0, 0); }); }
+
+let turn = -14, queue = 0;
+const live = () => show($('#live'), (w, h) => her.stand({turn, cy: HEAD - .13, unit: h / 1.62, tilt: .06}));
+const all = () => { live(); for (const [c, fn] of views) show(c, fn); };
+const later = () => { clearTimeout(queue); queue = setTimeout(() => { all(); climber.restyle(look()); ladder(); }, 350); };
+let busy = 0; function change() { note(); $('#sw i').style.background = skinTone(look().skin); if (!busy) busy = requestAnimationFrame(() => { busy = 0; her.restyle(look()); live(); }); later(); }
+$('#tune').addEventListener('input', e => { if (e.target.dataset.k) { at[e.target.dataset.k] = +e.target.value; change(); } });
+$('#reset').onclick = () => { for (const k in at) at[k] = 0; document.querySelectorAll('#tune input').forEach(i => { i.value = 0; }); change(); };
+$('#copy').onclick = async () => { const o = $('#out'); o.focus(); o.select(); let ok = false; try { await navigator.clipboard.writeText(o.value); ok = true; } catch { ok = document.execCommand('copy'); } $('#copy').textContent = ok ? 'Copied' : 'Selected, now copy it'; setTimeout(() => { $('#copy').textContent = 'Copy my corrections'; }, 2000); };
+let x0 = null; $('#live').addEventListener('pointerdown', e => { x0 = e.clientX; e.target.setPointerCapture(e.pointerId); }); $('#live').addEventListener('pointermove', e => { if (x0 !== null) { turn -= (e.clientX - x0) * .6; x0 = e.clientX; live(); } }); for (const v of ['pointerup', 'pointercancel']) $('#live').addEventListener(v, () => { x0 = null; });
+addEventListener('resize', later); note(); all(); ladder(); document.documentElement.dataset.ready = 1;
+</script>
+</body>
+</html>
