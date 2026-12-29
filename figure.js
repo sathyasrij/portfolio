@@ -1,79 +1,44 @@
 /* Sathyasri in 3D, climbing her ladder. One unit = the gap between two rungs; a chapter is two rungs. */
 import * as T from './vendor/three.module.min.js';
+import {makeHead, SKIN} from './her.js';
 
-const C = {skin: '#b97c58', hair: '#1b1418', top: '#e9a93c', jean: '#332873', lav: '#dad7f4', white: '#fcfbf7', gold: '#d9a441', silver: '#c9ccd6', lip: '#a3403f', dark: '#15102e'};
+const C = {top: '#dfa040', jean: '#332873', lav: '#dad7f4', white: '#fcfbf7', gold: '#d9a441', silver: '#c9ccd6', dark: '#15102e'};
 const YAW = -112 * Math.PI / 180;                       // where we stand: beside her, a little in front
 const V = (x, y, z) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 const mat = (color, o = {}) => new T.MeshStandardMaterial({color, roughness: .72, metalness: 0, ...o});
 const mesh = (g, m, p, s) => { const o = new T.Mesh(g, m); if (p) o.position.set(...p); if (s) o.scale.set(...s); o.castShadow = o.receiveShadow = true; return o; };
 const ball = (r, m, p, s) => mesh(new T.SphereGeometry(r, 32, 24), m, p, s);
 const pill = (r, l, m, p) => mesh(new T.CapsuleGeometry(r, l, 8, 20), m, p);
+const cone = (a, b, l, m, p) => mesh(new T.CylinderGeometry(b, a, l, 28), m, p);   // a at the start of the bone, b at the end
 const ring = (r, t, m, p, arc = Math.PI * 2) => mesh(new T.TorusGeometry(r, t, 12, 40, arc), m, p);
 const group = (...a) => { const g = new T.Group(); g.add(...a); return g; };
 const ease = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 
-function floral(u, v) {                                     // her yellow top with pale lavender flowers
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = C.top; x.fillRect(0, 0, 256, 256);
-  for (const [cx, cy, r] of [[58, 60, 34], [186, 40, 24], [128, 142, 30], [226, 158, 28], [40, 196, 26], [156, 228, 24]]) for (const ox of [-256, 0, 256]) {
-    x.fillStyle = '#efe3ee'; for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(cx + ox + Math.cos(i * 1.257 + cx) * r * .55, cy + Math.sin(i * 1.257 + cx) * r * .55, r * .52, r * .36, i * 1.257 + cx, 0, 7); x.fill(); }
-    x.fillStyle = '#c98aa8'; x.beginPath(); x.arc(cx + ox, cy, r * .2, 0, 7); x.fill();
-  }
-  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.repeat.set(u, v); return t;
-}
-
-function head() {                                       // looks towards -z
-  const skin = mat(C.skin), hair = mat(C.hair, {roughness: .42}), dark = mat('#120c10', {roughness: .2}), gold = mat(C.gold, {metalness: .7, roughness: .3}), white = mat('#ffffff', {roughness: .4});
-  const h = new T.Group(), R = [.41, .46, .41];
-  const on = (o, yaw, pitch, out = 1) => { const d = V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)); o.position.set(d.x * R[0] * out, d.y * R[1] * out, d.z * R[2] * out); o.lookAt(d.multiplyScalar(5)); h.add(o); return o; };
-  h.add(ball(1, skin, [0, 0, 0], R));
-  // hair: a cap open at the face, swept from a centre parting
-  const cap = mesh(new T.SphereGeometry(1, 48, 32, 0, Math.PI * 2, 0, Math.PI * .56), hair, [0, .035, .035], [.462, .505, .47]); cap.rotation.x = .62; h.add(cap);
-  h.add(ball(1, hair, [0, -.06, .17], [.41, .4, .32]));
-  for (const s of [-1, 1]) {
-    const sweep = ball(1, hair, [s * .2, .275, -.185], [.29, .13, .22]); sweep.rotation.set(.5, s * -.2, s * -.62); h.add(sweep);
-    const lock = ball(1, hair, [s * .385, .02, -.1], [.07, .3, .16]); lock.rotation.z = s * .06; h.add(lock);
-    h.add(ball(.07, skin, [s * .41, -.07, .02], [.6, 1, .8]), ball(.032, gold, [s * .435, -.165, .01]));
-  }
-  // face
-  const eyes = [-1, 1].map(s => {
-    const e = group(ball(.072, white, [0, 0, 0], [.95, 1.05, .35]), ball(.052, dark, [0, -.002, .016], [1, 1.12, .35]), ball(.014, white, [.018, .024, .036]));
-    const lash = ring(.074, .011, dark, [0, .002, .012], Math.PI * .84); lash.rotation.z = Math.PI * .08; e.add(lash); return on(e, s * .4, .06, 1);
+function floral(u, v) {                                 // the top from the photo: mustard with big lilac-pink blooms
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = C.top; x.fillRect(0, 0, 512, 512);
+  const all = (cx, cy, fn) => { for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) { x.save(); x.translate(cx + ox, cy + oy); fn(); x.restore(); } };
+  for (const [cx, cy, r, a] of [[110, 120, 92, .3], [360, 70, 74, 1.4], [250, 300, 96, 2.2], [450, 330, 80, .8], [90, 410, 78, 1.9], [330, 480, 62, .1]]) all(cx, cy, () => {
+    x.rotate(a);
+    for (let i = 0; i < 7; i++) { x.save(); x.rotate(i * .898); x.fillStyle = i % 2 ? '#ecd9e0' : '#e2c8d6'; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(r * .5, -r * .34, r * 1.05, -r * .26, r, 0); x.bezierCurveTo(r * 1.05, r * .26, r * .5, r * .34, 0, 0); x.fill(); x.strokeStyle = 'rgba(164,96,120,.6)'; x.lineWidth = 2.4; x.stroke(); x.beginPath(); x.moveTo(r * .15, 0); x.lineTo(r * .8, 0); x.stroke(); x.restore(); }
+    x.fillStyle = '#b9718c'; x.beginPath(); x.arc(0, 0, r * .13, 0, 7); x.fill();
   });
-  const brows = [-1, 1].map(s => { const b = ring(.15, .014, hair, [0, -.15, 0], Math.PI * .34); b.rotation.z = Math.PI * .33 ; const g = on(group(b), s * .42, .36, 1.02); g.rotateZ(s * .1); return g; });
-  on(ball(.012, mat('#5a1d22')), 0, .3, 1.01);           // bindi
-  on(ball(.045, skin, null, [.9, .8, 1]), 0, -.13, 1.03); // nose
-  const smile = (w, top, low, m, out) => {               // an open smile, wrapped round the face
-    const sh = new T.Shape(); sh.moveTo(-w, top); sh.quadraticCurveTo(0, top - .055, w, top); sh.bezierCurveTo(w * .7, low, -w * .7, low, -w, top);
-    const g = new T.ShapeGeometry(sh, 24), a = g.attributes.position;
-    for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i); a.setZ(i, -(x * x + y * y * .8) / .78); }
-    const o = mesh(g, m, [0, 0, out]); o.castShadow = o.receiveShadow = false; return o;
-  };
-  on(group(smile(.15, .035, -.125, mat(C.lip, {side: T.DoubleSide}), .012), smile(.128, .022, -.085, new T.MeshBasicMaterial({color: '#fffdfa'}), .02)), 0, -.4, 1.01);
-  const blush = new T.MeshStandardMaterial({color: '#c56a55', transparent: true, opacity: .38, roughness: 1});
-  for (const s of [-1, 1]) { const b = on(ball(.07, blush, null, [1, .7, .12]), s * .66, -.24, .985); b.children; }
-  // two low ponytails, each a short chain so they can swing
-  const tails = [-1, 1].map(s => {
-    const root = new T.Group(); root.position.set(s * .33, -.24, .1); h.add(root); root.add(ball(.062, mat(C.lav)));
-    const parts = []; let at = root;
-    for (const [r, l] of [[.1, .15], [.115, .16], [.12, .16], [.112, .16], [.095, .16], [.066, .15]]) { const j = new T.Group(); j.position.y = at === root ? -.02 : -parts.at(-1).l; j.add(ball(1, hair, [0, -l * .5, 0], [r, l * 1.25, r])); at.add(j); parts.push({j, l, s}); at = j; }
-    return parts;
-  });
-  return {h, eyes, brows, tails};
+  for (const [cx, cy, a] of [[230, 160, .4], [470, 190, 2], [190, 480, 1], [20, 270, 2.6], [350, 400, .2]]) all(cx, cy, () => { x.rotate(a); x.fillStyle = '#f0e0dc'; for (const k of [-1, 0, 1]) { x.beginPath(); x.ellipse(k * 24, Math.abs(k) * 9, 17, 8, k * .6, 0, 7); x.fill(); } });
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(u, v); return t;
 }
 
 /* what she carries in each chapter */
 function props() {
   const violet = mat(C.jean), lav = mat(C.lav), white = mat(C.white), gold = mat(C.gold, {metalness: .5, roughness: .35}), dark = mat(C.dark);
   const board = mesh(new T.BoxGeometry(.98, .045, .98), dark, [0, .13, 0]); board.rotation.y = Math.PI / 4;
-  const cap = group(mesh(new T.CylinderGeometry(.36, .42, .24, 32), dark), board, ball(.03, gold, [0, .17, 0]), pill(.012, .3, gold, [-.44, -.03, 0]), pill(.03, .08, gold, [-.44, -.22, 0])); cap.position.set(0, .47, .06); cap.rotation.x = .16;
-  const bag = group(mesh(new T.CapsuleGeometry(.3, .36, 8, 24), lav, [0, 0, 0], [1, 1, .62]), mesh(new T.CapsuleGeometry(.19, .16, 8, 20), violet, [0, -.14, .13], [1, .8, .5]), ring(.08, .02, violet, [0, .5, 0])); bag.position.set(0, .56, .4);
-  for (const s of [-1, 1]) { const st = ring(.215, .036, violet, [s * .235, .24, -.33]); st.rotation.y = Math.PI / 2; st.scale.set(1.12, 1.25, 1); bag.add(st); }
+  const cap = group(mesh(new T.CylinderGeometry(.36, .43, .24, 32), dark), board, ball(.03, gold, [0, .17, 0]), pill(.012, .3, gold, [-.44, -.03, 0]), pill(.03, .08, gold, [-.44, -.22, 0])); cap.position.set(0, .5, .07); cap.rotation.x = .2;
+  const bag = group(mesh(new T.CapsuleGeometry(.3, .36, 8, 24), lav, [0, 0, 0], [1, 1, .62]), mesh(new T.CapsuleGeometry(.19, .16, 8, 20), violet, [0, -.14, .13], [1, .8, .5]), ring(.08, .02, violet, [0, .5, 0])); bag.position.set(0, .5, .52);
+  for (const s of [-1, 1]) { const st = ring(.215, .036, violet, [s * .2, .3, -.4]); st.rotation.y = Math.PI / 2; st.scale.set(1.2, 1.2, 1); bag.add(st); }
   const badge = group(mesh(new T.BoxGeometry(.24, .3, .025), white, [0, .42, -.29]), mesh(new T.BoxGeometry(.24, .1, .03), violet, [0, .52, -.29]), ball(.045, lav, [0, .4, -.3], [1, 1, .3]));
   for (const k of [-1, 1]) { const st = pill(.017, .4, violet, [k * .085, .77, -.215]); st.rotation.set(-.3, 0, k * -.33); badge.add(st); }
-  const band = ring(.535, .034, dark, [0, .03, .02], Math.PI), mic = ring(.3, .014, dark, [-.4, -.1, -.02], Math.PI * .5); mic.rotation.set(0, Math.PI / 2, Math.PI); 
+  const band = ring(.5, .03, dark, [0, .06, .02], Math.PI), mic = ring(.3, .014, dark, [-.4, -.1, -.02], Math.PI * .5); mic.rotation.set(0, Math.PI / 2, Math.PI); 
   const set = group(band, ball(.026, dark, [-.4, -.4, -.02])); set.remove(set.children[1]);
-  for (const s of [-1, 1]) { const e = mesh(new T.CylinderGeometry(.115, .115, .08, 28), violet, [s * .5, -.04, .02]); e.rotation.z = Math.PI / 2; set.add(e); }
+  for (const s of [-1, 1]) { const e = mesh(new T.CylinderGeometry(.12, .12, .09, 28), violet, [s * .47, 0, -.01]); e.rotation.z = Math.PI / 2; set.add(e); }
   const boom = pill(.014, .3, dark, [-.4, -.2, -.2]); boom.rotation.x = 1.1; set.add(boom, ball(.036, dark, [-.36, -.27, -.35]));
   return {cap, bag, badge, set};
 }
@@ -84,10 +49,10 @@ export function createFigure(canvas, chapters) {
   const gl = new T.WebGLRenderer({canvas, alpha: true, antialias: true, powerPreference: 'low-power'});
   gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 60);
-  scene.add(new T.HemisphereLight('#ffffff', '#b9aee8', 2.1));
+  scene.add(new T.HemisphereLight('#ffffff', '#e2cfd2', 2.2));
   const sun = new T.DirectionalLight('#fff3e2', 2.5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -.0008; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3.5, bottom: -3, near: .5, far: 16}); scene.add(sun, sun.target);
-  const rim = new T.DirectionalLight('#8f7dff', 1.3); scene.add(rim, rim.target);
+  const rim = new T.DirectionalLight('#d8cff0', .6); scene.add(rim, rim.target);
 
   /* the ladder */
   const last = (chapters - 1) * 2, lo = -14, hi = last + 4, rail = mat(C.jean, {roughness: .5});
@@ -97,21 +62,31 @@ export function createFigure(canvas, chapters) {
   for (let i = lo; i <= hi; i++) { const r = mesh(bar, ahead, [0, i, 0]); rungs.push([i, r]); scene.add(r); }
 
   /* her */
-  const skin = mat(C.skin), cloth = new T.MeshStandardMaterial({map: floral(3, 1.5), roughness: .8}), sleeve = new T.MeshStandardMaterial({map: floral(1, .8), roughness: .8}), jean = mat(C.jean, {roughness: .85}), shoe = mat(C.white), sole = mat('#b3aae6');
+  const skin = mat(SKIN, {roughness: .58}), cloth = new T.MeshStandardMaterial({map: floral(2, 1), roughness: .8}), sleeve = new T.MeshStandardMaterial({map: floral(1, .5), roughness: .8}), jean = mat(C.jean, {roughness: .85}), shoe = mat(C.white), sole = mat('#b3aae6');
   const body = new T.Group(); scene.add(body);
-  const pts = [[.0, -.12], [.33, -.12], [.345, 0], [.3, .26], [.285, .45], [.32, .72], [.31, .86], [.2, .98], [.1, 1.02], [0, 1.02]].map(p => new T.Vector2(...p));
+  const pts = [[.33, -.2], [.335, -.08], [.31, .1], [.262, .32], [.268, .46], [.3, .66], [.305, .8], [.25, .93], [.13, 1.0], [.105, 1.03]].map(p => new T.Vector2(...p));
   const torso = new T.Group(); body.add(torso);
-  torso.add(mesh(new T.LatheGeometry(new T.SplineCurve(pts.slice(1, -1)).getPoints(40), 40), cloth, null, [1, 1, .74]), ball(.3, jean, [0, -.08, 0], [1.06, .7, .76]), pill(.115, .2, skin, [0, 1.08, -.01]), ring(.15, .011, mat(C.gold, {metalness: .7, roughness: .3}), [0, .98, -.03]));
-  torso.children[3].rotation.x = Math.PI / 2 - .5;
-  const H = head(), neck = new T.Group(); neck.position.set(0, 1.5, -.03); neck.add(H.h); torso.add(neck);
+  const gold = mat(C.gold, {metalness: .75, roughness: .28}), steel = mat(C.silver, {metalness: .85, roughness: .24});
+  torso.add(mesh(new T.LatheGeometry(new T.SplineCurve(pts).getPoints(48), 48), cloth, null, [1, 1, .74]), ball(.3, jean, [0, -.1, 0], [1.04, .7, .76]), cone(.1, .088, .36, skin, [0, 1.12, -.01]));
+  // the open collar, a little skin and the gold chain
+  const vee = new T.Shape(); vee.moveTo(-.085, .13); vee.lineTo(.085, .13); vee.lineTo(0, -.15);
+  const open = mesh(new T.ShapeGeometry(vee), new T.MeshStandardMaterial({color: SKIN, side: T.DoubleSide})); open.position.set(0, .9, -.2); open.rotation.set(.5, Math.PI, 0); open.castShadow = false; torso.add(open);
+  for (const s of [-1, 1]) { const f = new T.Shape(); f.moveTo(0, 0); f.lineTo(.1, .16); f.lineTo(.015, .2); f.lineTo(-.035, .03); const c = mesh(new T.ExtrudeGeometry(f, {depth: .014, bevelSize: .008, bevelThickness: .008, bevelSegments: 2}), cloth, [0, .77, -.262], [-s, 1, 1]); c.rotation.set(.42, 0, 0); torso.add(c); }
+  const chain = ring(.13, .0065, gold, [0, .975, -.035]); chain.rotation.x = Math.PI / 2 - .55; torso.add(chain);
+  const LOOK = .88, LIFT = 1.55, H = makeHead(LOOK, LIFT), neck = new T.Group(); neck.position.set(0, LIFT, -.045); neck.add(H.h); H.h.scale.setScalar(1.1); torso.add(neck);
   const P = props(), pop = {}; for (const k in P) { (k === 'cap' || k === 'set' ? H.h : torso).add(P[k]); pop[k] = 0; }
 
   const LEG = .87, ARM = .62, limbs = [];
   for (const s of [-1, 1]) {                            // s = -1 is her left, the side we see
-    const arm = {s, up: group(pill(.112, ARM - .16, sleeve), ball(.135, sleeve, [0, -ARM * .42, 0])), low: group(pill(.068, ARM - .1, skin)), hand: group(ball(.095, skin, null, [1, .85, 1]), pill(.03, .07, skin, [0, .06, -.05]))};
-    arm.low.add(s < 0 ? group(ring(.078, .024, mat(C.silver, {metalness: .8, roughness: .25})), mesh(new T.CylinderGeometry(.052, .052, .03, 24), mat(C.white), [-.085, 0, 0])) : ring(.08, .014, mat(C.gold, {metalness: .7, roughness: .3})));
-    const w = arm.low.children[1]; w.position.y = .17; if (s < 0) { w.children[0].rotation.x = Math.PI / 2; w.children[1].rotation.z = Math.PI / 2; } else w.rotation.x = Math.PI / 2;
-    const leg = {s, up: pill(.155, LEG - .22, jean), low: pill(.115, LEG - .2, jean), foot: group(mesh(new T.CapsuleGeometry(.105, .2, 8, 20), shoe, [0, .05, -.03], [1, 1, .9]), mesh(new T.CapsuleGeometry(.108, .2, 8, 20), sole, [0, .012, -.03], [1, 1, .62]))};
+    const arm = {s, up: group(cone(.105, .118, ARM * .86, sleeve, [0, -ARM * .07, 0]), ball(.118, sleeve, [0, -ARM / 2, 0]), cone(.078, .072, ARM * .3, skin, [0, ARM * .34, 0])), low: group(cone(.074, .047, ARM - .04, skin), ball(.075, skin, [0, -ARM / 2 + .01, 0])), hand: new T.Group()};
+    // a hand closed round the rung, and an open one for the wave
+    const grip = group(ball(.07, skin, [0, .012, .03], [1, .85, 1.1])), flat = group(ball(.068, skin, [0, .05, 0], [1, 1.2, .5]));
+    for (let i = 0; i < 4; i++) { const f = ring(.062, .0195, skin, [(i - 1.5) * .036, 0, -.07], Math.PI * 1.15); f.rotation.set(0, -Math.PI / 2, 0); grip.add(f); const o = pill(.0175, .085, skin, [(i - 1.5) * .034, .17 - Math.abs(i - 1.4) * .012, 0]); o.rotation.z = (1.5 - i) * .1; flat.add(o); }
+    const th = pill(.021, .06, skin, [-s * .062, .0, -.03]); th.rotation.set(1.1, 0, 0); grip.add(th); const to = pill(.02, .055, skin, [.08, .075, 0]); to.rotation.z = -.75; flat.add(to);
+    arm.grip = grip; arm.flat = flat; flat.visible = false; arm.hand.add(grip, flat);
+    if (s < 0) { const w = ring(.056, .019, steel); w.scale.z = 1.5; w.rotation.x = Math.PI / 2; const f = mesh(new T.CylinderGeometry(.044, .044, .022, 28), steel, [-.068, 0, 0]), d = mesh(new T.CylinderGeometry(.034, .034, .026, 28), mat(C.white), [-.068, 0, 0]); f.rotation.z = d.rotation.z = Math.PI / 2; const g = group(w, f, d); g.position.y = .2; arm.low.add(g); }
+    else { const g = ring(.06, .006, gold); for (let i = 0; i < 9; i++) g.add(ball(.014, gold, [Math.cos(i * .698) * .06, Math.sin(i * .698) * .06, 0])); g.rotation.x = Math.PI / 2; g.position.y = .18; arm.low.add(g); }
+    const leg = {s, up: group(cone(.165, .118, LEG, jean), ball(.166, jean, [0, -LEG / 2, 0])), low: group(cone(.116, .1, LEG - .06, jean, [0, -.03, 0]), ball(.1175, jean, [0, -LEG / 2, 0])), foot: group(mesh(new T.CapsuleGeometry(.1, .2, 8, 20), shoe, [0, .05, -.03], [1, 1, .9]), mesh(new T.CapsuleGeometry(.104, .2, 8, 20), sole, [0, .012, -.03], [1, 1, .62]))};
     leg.foot.children.forEach(m => { m.rotation.x = Math.PI / 2; });
     scene.add(arm.up, arm.low, arm.hand, leg.up, leg.low, leg.foot); limbs.push({arm, leg});
   }
@@ -143,24 +118,25 @@ export function createFigure(canvas, chapters) {
     for (const [i, r] of rungs) r.material = i <= p + .3 ? done : ahead;
 
     const hipY = p + 1.6 + Math.abs(sway) * .05, hipZ = 1.02;
-    body.position.set(sway * .05, hipY, hipZ); torso.rotation.set(-.02, .1 + sway * .08, sway * -.05); torso.scale.y = 1 + breath;
+    body.position.set(sway * .05, hipY, hipZ); torso.rotation.set(-.02, .4 + sway * .08, sway * -.05); torso.scale.y = 1 + breath;
     wave += ((step === chapters - 1 ? 1 : 0) - wave) * (still ? 1 : .08);
     for (const {arm, leg} of limbs) {
       const {s} = arm, f = hold(p, s < 0 ? 0 : 1 - 2), g = hold(p, s < 0 ? 0 : -1);
       // foot: her left on even rungs, her right on odd. A foot swings from hip-low to one rung above the other
       a.set(s * .17 + sway * .05, hipY - .02, hipZ); b.set(s * .24, f.y + .13, .2 + f.lift * .34);
       reach(a, b, s * .75, .35, -.7, LEG, leg.up, leg.low); leg.foot.position.set(b.x, b.y - .07, b.z - .04); leg.foot.rotation.set(f.lift * -.5, s * -.12, 0);
-      a.set(s * .3, .8, 0).applyEuler(torso.rotation).add(body.position); b.set(s * .4, g.y + 2, .07 + g.lift * .3);
+      a.set(s * .275, .83, 0).applyEuler(torso.rotation).add(body.position); b.set(s * .4, g.y + 2, .07 + g.lift * .3);
       let px = s * .8, py = -.8, pz = .5;
       if (s < 0 && wave > .001) { q.set(-.78, p + 3.35 + Math.sin(t * 1.3) * .02, 1.2 + Math.sin(t * 7) * .13 * life); b.lerp(q, ease(wave)); px = -.6; pz = .8; }
-      reach(a, b, px, py, pz, ARM, arm.up, arm.low); arm.hand.position.copy(b); arm.hand.quaternion.copy(arm.low.quaternion);
+      reach(a, b, px, py, pz, ARM, arm.up, arm.low); const flat = s < 0 && wave > .5; arm.flat.visible = flat; arm.grip.visible = !flat; arm.hand.position.copy(b);
+      if (flat) { arm.hand.rotation.set(0, YAW + Math.PI, 0); arm.hand.rotateZ(Math.sin(t * 7) * .22 * life); } else arm.hand.rotation.set(g.lift * -.6, 0, 0);
     }
     // she glances up while climbing and back at us when she lands
     const busy = Math.min(1, Math.abs(vel) * .5);
-    neck.rotation.set(busy * .16 - .02 + Math.sin(t * .9) * .02 * life, .92 - busy * .34 + Math.sin(t * .6) * .05 * life, Math.sin(t * .8) * .03 * life + .04);
-    const bl = still ? 0 : Math.max(0, 1 - Math.abs((t % 3.7) - .1) / .09); H.eyes.forEach(e => { e.scale.y = 1 - bl * .92; });
-    sv += ((-vel * .09 - swing) * 60 - sv * 7) * dt; swing = Math.min(.7, Math.max(-.7, swing + sv * dt)); if (still) swing = 0;
-    H.tails.forEach(parts => parts.forEach(({j, s}, i) => { j.rotation.x = (i ? .035 : -.2) + swing * (.3 + i * .1) + Math.sin(t * 1.7 + i * .7 + s) * .025 * life; j.rotation.z = s * (i ? -.035 : .2); }));
+    neck.rotation.set(busy * .14 - .03 + Math.sin(t * .9) * .018 * life, LOOK - busy * .22 + Math.sin(t * .6) * .045 * life, Math.sin(t * .8) * .025 * life - .07);
+    H.blink(!still && t % 3.7 < .13);
+    sv += ((-vel * .05 - swing) * 60 - sv * 6) * dt; swing = Math.min(.3, Math.max(-.3, swing + sv * dt)); if (still) swing = 0;
+    H.sway.set(sway * -.05 + Math.sin(t * 1.5) * .012 * life, swing * .35, swing * .5 + Math.sin(t * 1.1 + 1) * .012 * life);
     const on = WEARS[step] || []; for (const k in P) { const w = on.includes(k) ? 1 : 0; pop[k] += (w - pop[k]) * (still ? 1 : .16); P[k].visible = pop[k] > .02; P[k].scale.setScalar(Math.max(.02, pop[k] * (1 + Math.sin(pop[k] * Math.PI) * .25))); }
     gl.render(scene, cam);
   }
