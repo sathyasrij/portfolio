@@ -65,15 +65,14 @@ for (const ev of ['pointerover', 'focusin']) $('#list').addEventListener(ev, e =
 $('#list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(RING[b.dataset.i].id); });
 
 /* ---------- the rest of the day ---------- */
-/* a notebook: one open spread at a time. pages = [{tab, left, right}] */
-function book(el, pages, named) {
+/* a notebook: one open spread at a time. pages = [{left, right}] */
+function book(el, pages) {
   let at = 0, busy = false;
-  el.innerHTML = `<div class="turns"><button type="button" class="arr" data-d="-1" aria-label="Previous page">←</button>${named ? `<div class="tabs">${pages.map((p, i) => `<button type="button" data-p="${i}">${esc(p.tab)}</button>`).join('')}</div>` : ''}<span class="count${named ? ' few' : ''}" aria-live="polite"></span><button type="button" class="arr" data-d="1" aria-label="Next page">→</button></div>
+  el.innerHTML = `<div class="turns"><button type="button" class="arr" data-d="-1" aria-label="Previous page">←</button><span class="count" aria-live="polite"></span><button type="button" class="arr" data-d="1" aria-label="Next page">→</button></div>
     <div class="spread"><div class="pg l"></div><div class="pg r"></div><i class="leaf" aria-hidden="true"></i></div>`;
   const [l, r] = el.querySelectorAll('.pg'), leaf = el.querySelector('.leaf');
   const put = () => {
     l.innerHTML = pages[at].left; r.innerHTML = pages[at].right; r.classList.toggle('blank', !pages[at].right);
-    el.querySelectorAll('[data-p]').forEach((b, i) => b.setAttribute('aria-current', i === at));
     el.querySelector('.count').textContent = `Page ${at + 1} of ${pages.length}`;
     el.querySelector('[data-d="-1"]').disabled = !at; el.querySelector('[data-d="1"]').disabled = at === pages.length - 1;
     el.querySelectorAll('.pick').forEach(p => pick(p, 0));
@@ -89,9 +88,9 @@ function book(el, pages, named) {
     setTimeout(put, 330);
   };
   el.addEventListener('click', e => {
-    const b = e.target.closest('[data-d],[data-p],[data-k]'); if (!b) return;
+    const b = e.target.closest('[data-d],[data-k]'); if (!b) return;
     if (b.dataset.k) return pick(b.closest('.pick'), +b.dataset.k);
-    turn(b.dataset.d ? at + +b.dataset.d : +b.dataset.p);
+    turn(at + +b.dataset.d);
   });
   put();
 }
@@ -102,22 +101,7 @@ function pick(p, n) {
   p.querySelectorAll('.note').forEach((b, i) => { b.hidden = i !== n; });
 }
 
-const AR = {landscape: .77, rose: .81, city: 1.04, fuchsia: 1.475, beach: 1.5, hoverboard: 1.35, plate: 1.55};
-const RIGHT = [
-  `<div class="art">${MYART.map(([f, c]) => `<button type="button" data-pic="work/art/${f}.webp" aria-label="See my ${f} drawing big"><img src="work/art/${f}.webp" alt="${esc(f)}, ${esc(c)}" loading="lazy" style="aspect-ratio:${AR[f]}"></button>`).join('')}</div><p class="cap">from pencil to digital</p>`,
-  `<pre class="code">function solve(problem) {
-  think();
-  code();
-  debug();
-  debug(); // again
-  return true;
-}
-
-// but something’s missing?</pre>`,
-  '<p class="say">“Have you heard of UX design? It’s literally you.”</p><p class="cap">ring ring…</p>',
-  `<dl class="counts">${COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('')}</dl>`
-];
-book($('#story'), SKETCH.map((s, i) => ({tab: s.h, left: `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${i === 3 ? '<p>Now I lead design and growth for Heylevo: from its first design system to a live product, and the content that helps people adopt it.</p>' : ''}`, right: RIGHT[i]})), true);
+$('#counts').innerHTML = COUNTS.map(([n, p, t]) => `<div><dt>${esc(t)}</dt><dd>${n}${p}</dd></div>`).join('');
 $('#miles').innerHTML = [...MILES].reverse().map(([k, h, t]) => `<li><small>${esc(k)}</small><h3>${esc(h)}</h3><p>${esc(t)}${/Cybernaut/.test(h) ? ' <button type="button" class="link" style="min-height:0" data-go="classroom">See the classroom</button>' : ''}</p></li>`).join('');
 $('#tools').innerHTML = TOOLS.map(([n, t]) => `<div><dt>${esc(n)}</dt><dd>${esc(t)}</dd></div>`).join('');
 $('#works').innerHTML = ['heylevo', 'dashboards', 'munchmate', 'websites', 'grade', 'desk'].map(id => { const w = work(id); return `<button type="button" class="work rv" data-go="${id}"><span class="shot">${clip(w.clip)}</span><b>${esc(w.name)}</b><small>${esc(w.kind)}</small></button>`; }).join('');
@@ -209,7 +193,7 @@ function deskPage(k) {
     : k.iters ? picker(k.iters.map(i => ({key: esc(i.n.split(' · ')[0]), note: (i.steps ? `<div class="four">${i.steps.map(photo).join('')}</div>` : i.ai ? `<div class="four">${[[i.bi, i.a], [i.ai, i.z]].filter(x => x[0]).map(photo).join('')}</div>` : '') + (i.li ? li(i.li) : '') + (i.y ? `<p class="why">${esc(i.y)}</p>` : '')})), 'words')
     : k.stats ? `<dl class="counts">${k.stats.map(([n, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>`
     : k.li ? li(k.li) : '';
-  return {tab: k.h, left: `<h3>${esc(k.h)}</h3>${ps(k.p)}`, right};
+  return {left: `<h3>${esc(k.h)}</h3>${ps(k.p)}`, right};
 }
 const PAGES = {
   messages: () => `<h2>Kind words</h2><div class="msgs">${QUOTES.map(([n, r, t]) => `<figure><blockquote>${esc(t)}</blockquote><figcaption>${esc(n)} <span>${esc(r)}</span></figcaption></figure>`).join('')}</div>`,

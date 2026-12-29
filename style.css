@@ -98,7 +98,6 @@ main>section:not(.hero),footer{padding:clamp(110px,15vw,210px) var(--pad);max-wi
 /* the notebook: every line of writing sits on a ruled line (--r apart) */
 .book{--r:34px;--pen:var(--violet);margin-top:clamp(36px,4vw,60px)}
 .turns{display:flex;align-items:center;gap:14px;margin-bottom:22px}.turns .arr{flex:none}.turns .arr:disabled{opacity:.3;pointer-events:none}
-.tabs{display:flex;gap:4px 24px;order:3;margin-left:14px}.tabs button{min-height:44px;color:var(--soft)}.tabs [aria-current=true]{color:var(--ink);text-decoration:underline;text-underline-offset:.4em;text-decoration-thickness:1px}
 .spread{position:relative;display:grid;grid-template-columns:1fr 1fr;perspective:2200px;border-radius:14px;box-shadow:0 1px 0 #d9d4c8,0 34px 60px -34px rgb(21 16 46/.42);font:400 20px/var(--r) Kalam,cursive;color:var(--pen)}
 .pg,.leaf{background:linear-gradient(90deg,var(--sh,transparent)),repeating-linear-gradient(transparent 0 calc(var(--r) - 1px),#e2dff3 calc(var(--r) - 1px) var(--r)) 0 var(--r),#fcfbf7}
 .pg{min-height:calc(var(--r)*18);padding:calc(var(--r)*2) clamp(24px,3.6vw,56px) calc(var(--r)*2)}
@@ -106,22 +105,19 @@ main>section:not(.hero),footer{padding:clamp(110px,15vw,210px) var(--pad);max-wi
 .leaf{--sh:rgb(51 40 115/.12),transparent 30%;display:none;position:absolute;inset:0 0 0 50%;border-radius:0 14px 14px 0;transform-origin:0 50%;z-index:2}
 .pg h3{font:400 clamp(30px,2.9vw,40px)/calc(var(--r)*1.5) Kalam,cursive;letter-spacing:0;margin-bottom:var(--r);padding-top:calc(var(--r)*.5)}
 .pg p+p{margin-top:var(--r)}.pg img{border-radius:6px}.pg ul{margin:0}.pg b{font-weight:400;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
-.pg li+li{margin-top:0}.cap{text-align:center}
-.pg .art{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;align-items:center}.art button{grid-column:span 2}.art button:nth-child(-n+2){grid-column:span 3;justify-self:center;width:56%}.art button:nth-child(3){rotate:-1deg}.art button:nth-child(n+6){grid-column:span 3;justify-self:center;width:58%}.art img{width:100%;object-fit:cover}
-.code{margin:0;font:inherit;white-space:pre-wrap}
-.say{font-size:clamp(28px,3vw,42px);line-height:calc(var(--r)*1.5);padding-top:calc(var(--r)*2.5);margin-bottom:var(--r)}.say+.cap{text-align:left}
+.pg li+li{margin-top:0}
 .counts{display:grid;grid-template-columns:1fr 1fr;gap:var(--r) 24px;padding-top:var(--r)}.counts div{display:flex;flex-direction:column-reverse;justify-content:start}.counts dd{font-size:52px;line-height:calc(var(--r)*2)}
 .keys{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:var(--r)}.words .keys button{line-height:var(--r);min-height:var(--r);opacity:.62}.words .keys [aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
 .things .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--r) 18px}.things .keys button{display:grid;place-items:center;height:calc(var(--r)*2.4);transition:scale .3s var(--ease)}.things .keys button:hover{scale:1.06}.things .keys [aria-pressed=true]{scale:1.12}.things .keys [aria-pressed=true] img{outline:2px solid var(--violet);outline-offset:4px}.n5 .keys{grid-template-columns:repeat(3,1fr)}.things .keys img{max-height:calc(var(--r)*2.2);width:auto;object-fit:contain}
 .things .note{min-height:calc(var(--r)*5)}
 .pg figure button{display:block;width:100%}.pg figure img{width:100%}.pg figcaption{font-size:18px;line-height:var(--r)}.words .note>figure img{aspect-ratio:1.5;object-fit:cover;object-position:0 0}
 .four{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--r)*.6) 18px}.why{margin-top:var(--r)}
-.count.few{display:none}.sheet.desk{--bg:var(--lav)}.sheet.desk .shot{background:none}
+.sheet.desk{--bg:var(--lav)}.sheet.desk .shot{background:none}
 .hours li{display:flex;gap:22px}.hours span{flex:0 0 92px;opacity:.7}
 @media(max-width:860px){
   .book{--r:31px}.spread{grid-template-columns:1fr;font-size:18.5px}
   .pg{min-height:0;padding:var(--r) 20px}.pg.l{--sh:transparent;border-radius:12px 12px 0 0;padding-bottom:0}.pg.r{--sh:transparent;border:0;border-radius:0 0 12px 12px;padding-bottom:calc(var(--r)*2)}.pg.l:has(+.blank){border-radius:12px;padding-bottom:calc(var(--r)*2)}.pg.blank{display:none}
-  .tabs{display:none}.count.few{display:inline}.say{padding-top:var(--r)}.things .keys{gap:18px 10px}.words .keys button{min-height:40px}
+  .things .keys{gap:18px 10px}.words .keys button{min-height:40px}
 }
 .miles{margin-top:clamp(40px,5vw,72px)}
 .miles li{display:grid;grid-template-columns:1fr 1.7fr 2.3fr;gap:32px;align-items:baseline;padding:26px 0;border-top:1px solid var(--line)}
@@ -201,5 +197,10 @@ dialog::backdrop{background:var(--black)}dialog[open]{animation:sheet .5s var(--
 @media(max-width:480px){.tools{grid-template-columns:1fr}.dock a{padding:0 11px}}
 @media(max-height:620px) and (min-width:861px){.hello{top:16%}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}:root{scroll-behavior:auto}.rv{opacity:1;translate:0 0}}
-@media(min-width:861px){#story .pg{min-height:calc(var(--r)*20)}}
 @media(max-width:860px) and (max-height:740px){.hello{top:70px}.hello h1{font-size:34px;margin-bottom:4px}.hello p{font-size:15px;line-height:1.45}.film{margin-top:12px}.me{height:52svh}.card{top:68%;width:180px;margin:-56px 0 0 -90px}.front{bottom:62px}.front small{display:none}}
+
+/* my work in numbers */
+main>section.stats{padding-block:clamp(120px,13vw,180px) clamp(56px,6vw,90px)}
+.stats .counts{grid-template-columns:repeat(4,1fr);gap:36px clamp(20px,4vw,64px);padding:0;font:400 20px/1.5 Kalam,cursive;color:var(--violet)}.stats dd{font-size:clamp(58px,7vw,104px);line-height:1.15}
+#journey{padding-top:clamp(56px,7vw,100px)!important}
+@media(max-width:860px){.stats .counts{grid-template-columns:1fr 1fr}}

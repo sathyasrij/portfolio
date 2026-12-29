@@ -6,29 +6,6 @@ const LINKS = {
   "instagram": "https://www.instagram.com/sathyasriuxui/"
 };
 
-const SKETCH = [
-  {
-    "k": "Childhood",
-    "h": "As a kid",
-    "p": "Art, crafts and drawing, every single day. I was always the one noticing the tiny details everyone else walked past."
-  },
-  {
-    "k": "College, computer science",
-    "h": "In college",
-    "p": "My love for computers led me to Computer Science. I loved solving problems with code… but I kept doodling in the margins."
-  },
-  {
-    "k": "One afternoon",
-    "h": "Then, a phone call",
-    "p": "One day I felt I was missing something. A phone call with my friends changed everything:"
-  },
-  {
-    "k": "Now",
-    "h": "Now, a UX designer",
-    "p": "Where art, logic and business finally meet. Self-taught first, then internships, then almost four of the best years of my life at TIF."
-  }
-];
-
 const MILES = [
   [
     "Second year",
@@ -1513,37 +1490,6 @@ const PHOTOS = [
   [
     "periwinkle",
     "Periwinkle pinks"
-  ]
-];
-
-const MYART = [
-  [
-    "landscape",
-    "pencil, on paper"
-  ],
-  [
-    "rose",
-    "colour pencils"
-  ],
-  [
-    "city",
-    "digital"
-  ],
-  [
-    "fuchsia",
-    "digital"
-  ],
-  [
-    "beach",
-    "digital"
-  ],
-  [
-    "hoverboard",
-    "digital"
-  ],
-  [
-    "plate",
-    "digital"
   ]
 ];
 
