@@ -1,11 +1,13 @@
-# A day at my desk
+# Sathyasri, portfolio
 
-Portfolio of Sathyasri, Senior Product Designer: an interactive walk through one day at my desk, from 5:30 AM to 10:30 PM.
+A clean, minimal walk through one day, from 5:30 AM to 10:30 PM. Plain HTML, CSS and JavaScript, served with GitHub Pages; no build step.
 
-- Live site: served from this repository with GitHub Pages
-- Single file site: `index.html`, with images, sounds and video in the folders beside it
-- Live cursors and visitor count: see `LIVE-SETUP.md`
+- `data.js`: all the words, projects, messages and links. Edit this to change content.
+- `index.html`, `style.css`, `main.js`: the page, its look and its behaviour
+- `clips/`: short silent loops of the work (960 × 600 MP4, with a WebP first frame)
+- `video/`: the intro film and the showreel
+- `desk/`: the original "A day at my desk" site, kept as a project. It shares the image folders, and `LIVE-SETUP.md` applies to it.
 
 ## Visitor analytics
 Visits are counted with GoatCounter (free, no cookies). Private dashboard: https://sathyasrij.goatcounter.com.
-The "👀 visits" pill on the site reads the public total from it. To change the account, edit `const GOAT` in `index.html`.
+To change the account, edit the last line of `main.js`.
