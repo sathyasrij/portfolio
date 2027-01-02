@@ -1274,6 +1274,12 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 #load .lquiet:hover{background:rgba(21,16,46,.72)}
 #load .lwin .wv,#load .lwin .wh{display:none}
 #load .lquiet{text-decoration:none}
+/* bottom bar: brown, sitting down into the table */
+#bbar{bottom:0!important;padding-top:0!important}
+#bbar button{color:rgba(252,246,234,.72)}
+#bbar button:hover{color:#fffaf0}
+#bbar button.cur{color:#3b2414;background:#f5e6c8;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 3px rgba(40,20,8,.35)}
+#bbar button:focus-visible{outline-color:#f5e6c8}
 </style>
 </head>
 <body>
@@ -2165,7 +2171,7 @@ function makeGrid() {
 }
 const woodTile = makeWood(), gridTile = makeGrid();
 let woodPat = null, gridPat = null, dpr = 1, worldH = 0, cuts = [];
-const FI = () => Math.round(Math.max(12, Math.min(36, innerWidth * .025)));
+const FI = () => Math.round(Math.max(8, Math.min(16, innerWidth * .011)));
 /* the table around the mat, drawn on top of the scrolling world, with a wooden tab that holds the section links */
 const frameC = $('#frame'), fx = frameC.getContext('2d'), bbar = $('#bbar');
 function drawFrame() {
@@ -2177,11 +2183,12 @@ function drawFrame() {
   fx.beginPath(); fx.roundRect(F, F, vw - 2 * F, vh - 2 * F, R); fx.fillStyle = '#000'; fx.fill(); fx.restore();
   fx.globalCompositeOperation = 'destination-out'; fx.beginPath(); fx.roundRect(F, F, vw - 2 * F, vh - 2 * F, R); fx.fill();
   fx.globalCompositeOperation = 'source-over';
-  const tw = bbar.offsetWidth, th = bbar.offsetHeight, x0 = (vw - tw) / 2, x1 = x0 + tw, yb = vh - F, y0 = yb - th, r = Math.min(20, th / 2), f = 16;
+  const tw = bbar.offsetWidth, th = bbar.offsetHeight, x0 = (vw - tw) / 2, x1 = x0 + tw, yb = vh - F, y0 = vh - th, r = Math.min(20, th / 2), f = 16;
   const tab = new Path2D(); tab.moveTo(x0 - f, yb); tab.arcTo(x0, yb, x0, yb - f, f); tab.lineTo(x0, y0 + r); tab.arcTo(x0, y0, x0 + r, y0, r);
   tab.lineTo(x1 - r, y0); tab.arcTo(x1, y0, x1, y0 + r, r); tab.lineTo(x1, yb - f); tab.arcTo(x1, yb, x1 + f, yb, f); tab.lineTo(x1 + f, vh); tab.lineTo(x0 - f, vh); tab.closePath();
   fx.save(); fx.shadowColor = 'rgba(30,18,8,.3)'; fx.shadowBlur = 16; fx.shadowOffsetY = -3; fx.fillStyle = pat; fx.fill(tab); fx.restore();
   fx.fillStyle = pat; fx.fill(tab);
+  fx.fillStyle = 'rgba(112,72,44,.82)'; fx.fill(tab);  // the bar is stained a darker brown
   const vg = fx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * .4, vw / 2, vh / 2, Math.hypot(vw, vh) * .62);
   vg.addColorStop(0, 'rgba(20,14,8,0)'); vg.addColorStop(1, `rgba(20,14,8,${MAT.vig})`);
   fx.globalCompositeOperation = 'source-atop'; fx.fillStyle = vg; fx.fillRect(0, 0, vw, vh); fx.globalCompositeOperation = 'source-over';
