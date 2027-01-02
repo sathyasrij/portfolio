@@ -1937,7 +1937,7 @@ fan.innerHTML = WORK.map((w, i) => {
     : w.logo ? `<div class="pic logo"><img src="${esc(w.logo)}" alt="" decoding="async"></div>`
     : `<div class="pic blank"><b>${esc(w.name)}</b></div>`;
   const blurb = w.live ? (w.lede || '') : 'A case study I\'m writing up right now: the problem, the messy middle, the decisions and the outcome.';
-  return `<button class="sw" data-i="${i}" style="--c:${w.c};--t:${w.t}" aria-label="${esc(w.name)}: ${w.live ? 'open the case study' : 'coming soon'}">${pic}<div class="txt"><small>${String(i + 1).padStart(2, '0')} / ${String(WORK.length).padStart(2, '0')}</small><h3>${esc(w.name)}</h3><div class="kd">${esc(w.kind)}</div><p>${esc(blurb)}</p><span class="go${w.live ? '' : ' soon'}">${w.live ? esc(w.cta || 'Read the case study →') : 'COMING SOON'}</span></div></button>`;
+  return `<button class="sw" data-i="${i}" style="--c:${w.c};--t:${w.t}" aria-label="${esc(w.name)}: ${w.live ? 'open the case study' : 'coming soon'}">${pic}<div class="txt"><h3>${esc(w.name)}</h3><div class="kd">${esc(w.kind)}</div><p>${esc(blurb)}</p><span class="go${w.live ? '' : ' soon'}">${w.live ? esc(w.cta || 'Read the case study →') : 'COMING SOON'}</span></div></button>`;
 }).join('');
 $('#spDots').innerHTML = WORK.map(() => '<i></i>').join('');
 function spotAt(k) { const pin = +$('#b-work').dataset.pin * H; return starts.work + (.05 + .85 * (k + .75) / WORK.length) * pin; }
