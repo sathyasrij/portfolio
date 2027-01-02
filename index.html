@@ -1166,6 +1166,17 @@ body.ovopen #live{opacity:0;pointer-events:none}
 .otip{position:fixed;left:0;top:0;z-index:20;margin:0;padding:6px 12px;border-radius:10px;background:var(--card,#fffdf8);border:1px solid rgba(51,40,115,.1);box-shadow:0 8px 20px -8px rgba(60,40,20,.35);font:400 15px/1.2 Newsreader,Georgia,serif;color:var(--ink);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
 .otip.on{opacity:1}
 .ocap{position:absolute;left:0;right:0;bottom:clamp(14px,2.6vh,26px);margin:0;font:400 clamp(22px,2vw,30px)/1 Newsreader,Georgia,serif;color:#15102e;transition:opacity .25s;z-index:5}
+@media(min-width:1024px) and (min-aspect-ratio:5/4){
+.hero2{flex-direction:row;align-items:stretch;text-align:left;background:radial-gradient(42% 60% at 70% 55%,rgba(255,253,248,.85),rgba(255,253,248,0) 72%)}
+.h2top{width:44%;box-sizing:border-box;align-items:flex-start;justify-content:center;padding:40px 2vw 40px clamp(56px,7vw,132px);gap:clamp(12px,2vh,20px)}
+.h2t{font-size:clamp(52px,5.2vw,88px)}
+.h2s{max-width:22em;font-size:clamp(17px,1.35vw,21px)}
+.h2cta{margin-top:clamp(10px,2vh,20px)}
+.orbit{left:42%;right:2vw;top:clamp(84px,11vh,120px);bottom:clamp(60px,9vh,90px);height:auto}
+.ring{--ry:64%}
+.ocap{left:42%;right:2vw;text-align:center}
+.me3{height:84%}
+}
 @media(max-width:640px){.orbit{height:min(46vh,400px);bottom:64px}.ring{--ry:70%}.h2cta{padding-right:20px}.ocap{bottom:22px}}
 #scrollHint{display:none!important}
 </style>
@@ -2390,11 +2401,14 @@ $('#h2Vid').addEventListener('click', e => { vidFrom = e.currentTarget; openVid(
   const top = $('.h2top'), hero = $('#hero2');
   function fitOrbit() {  // the photo fills the space under the intro button, never over it
     orbit.style.height = '';
-    const avail = hero.clientHeight - (top.offsetTop + top.offsetHeight) - parseFloat(getComputedStyle(orbit).bottom) - 14;
-    orbit.style.height = Math.max(220, Math.min(avail, innerWidth < 641 ? 420 : 560)) + 'px';
-    const W = orbit.clientWidth, H = orbit.clientHeight, ph = W < 641;
-    const R = Math.min(W * (ph ? .4 : .3), H * (ph ? .9 : .85), 480);
-    const cw = R * (ph ? .6 : .52), ch = cw * .625, arc = cw / R, dA = arc / SL;
+    const side = matchMedia('(min-width:1024px) and (min-aspect-ratio:5/4)').matches;  // desktop: text left, photo right
+    if (!side) {
+      const avail = hero.clientHeight - (top.offsetTop + top.offsetHeight) - parseFloat(getComputedStyle(orbit).bottom) - 14;
+      orbit.style.height = Math.max(220, Math.min(avail, innerWidth < 641 ? 420 : 560)) + 'px';
+    }
+    const W = orbit.clientWidth, H = orbit.clientHeight, ph = innerWidth < 641;
+    const R = Math.min(W * (ph ? .4 : side ? .42 : .3), H * (ph ? .9 : side ? .62 : .85), 480);
+    const cw = R * (ph ? .6 : side ? .56 : .52), ch = cw * .625, arc = cw / R, dA = arc / SL;
     const sw = 2 * R * Math.tan(dA / 2);
     ring.style.setProperty('--R', R.toFixed(1) + 'px');
     ring.style.setProperty('--cw', cw.toFixed(1) + 'px');
@@ -2411,7 +2425,7 @@ $('#h2Vid').addEventListener('click', e => { vidFrom = e.currentTarget; openVid(
 
   let ang = 0, vel = 0, last = performance.now(), hold = false, front = -1, vis = true, drag = null, moved = 0;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(orbit);
-  ring.addEventListener('pointerover', e => { const c = e.target.closest('.oc'); if (c) { hold = true; if (!drag) { tip.textContent = ORB[c.dataset.i][1]; tip.classList.add('on'); } } });
+  ring.addEventListener('pointerover', e => { const c = e.target.closest('.oc'); if (c) { hold = true; if (!drag) { tip.textContent = ORB[c.dataset.i][1]; tip.style.transform = `translate(${e.clientX + 16}px,${e.clientY + 18}px)`; tip.classList.add('on'); } } });
   ring.addEventListener('pointerout', e => { if (e.target.closest('.oc')) { hold = false; tip.classList.remove('on'); } });
   ring.addEventListener('focusin', () => { hold = true; }); ring.addEventListener('focusout', () => { hold = false; });
   orbit.addEventListener('pointerdown', e => {
