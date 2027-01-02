@@ -1193,6 +1193,11 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 .ms,.ms.sn,.ms.dark{background:#fff!important;color:var(--ink)!important;border:1px solid rgba(51,40,115,.08)}
 .ms.dark small{color:var(--brown)}
 .ms span{font:400 14px/1.5 Geist,system-ui,sans-serif!important;color:rgba(21,16,46,.62);margin-top:6px}
+/* sneak-peek video on the work cards */
+.sw .pic.peek{display:grid;place-items:center;padding:clamp(14px,2.2vw,30px);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 60%),radial-gradient(circle,rgba(0,0,0,.07) 1px,transparent 1.4px) 0 0/16px 16px,var(--c)}
+.sw .pic.peek .pscreen{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(21,16,46,.15),0 18px 36px -14px rgba(21,16,46,.45);border:1px solid rgba(255,255,255,.5)}
+.sw .pic.peek video{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:640px){.sw .pic.peek{padding:12px 14px 4px}.sw .pic.peek .pscreen{border-radius:10px}}
 </style>
 </head>
 <body>
@@ -1929,10 +1934,16 @@ function deskPic(w) {
     : `<div class="dk stkr" style="${st}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></div>`).join('');
   return `<div class="pic desk">${it}${d.badge ? `<div class="dbadge"><b>${esc(d.badge[0])}</b><span>${esc(d.badge[1])}</span></div>` : ''}${d.note ? `<div class="dnote"><b>${esc(d.note[0])}</b><span>${esc(d.note[1])}</span></div>` : ''}${d.bubble ? `<div class="dbub">${esc(d.bubble)}</div>` : ''}<p class="dcap">${esc(d.cap[0])}<br><b>${esc(d.cap[1])}</b></p><span class="dspk">✦</span></div>`;
 }
+// a short looping sneak peek of each project, in place of a still thumbnail
+const PEEK = {'This portfolio': 'portfolio', 'Heylevo': 'heylevo', 'Dashboards & apps': 'dashboards', 'Munchmate': 'munchmate', 'Grade Calculator': 'grade', 'Websites': 'websites'};
+function peekPic(w, f) {
+  return `<div class="pic peek"><div class="pscreen"><video src="work/peek/${f}.mp4" poster="work/peek/${f}.webp" muted loop playsinline preload="none" aria-hidden="true"></video></div></div>`;
+}
 // fan
 const fan = $('#fan');
 fan.innerHTML = WORK.map((w, i) => {
-  const pic = w.desk ? deskPic(w) : w.wide ? `<div class="pic"><img src="${esc(w.wide)}" alt="" style="object-position:${w.wpos || '50% 50%'}" loading="lazy" decoding="async"></div>`
+  const pk = PEEK[w.name];
+  const pic = pk ? peekPic(w, pk) : w.desk ? deskPic(w) : w.wide ? `<div class="pic"><img src="${esc(w.wide)}" alt="" style="object-position:${w.wpos || '50% 50%'}" loading="lazy" decoding="async"></div>`
     : w.wordmark ? `<div class="pic note"><div class="paper"><i class="tape"></i><small>${esc(w.code)} · LIVE</small><img src="${esc(w.logo)}" alt="${esc(w.name)} logo" decoding="async"><p>where I design &amp; grow <b>these days</b></p><svg class="scrib" viewBox="0 0 120 40" aria-hidden="true"><path d="M4 30 C30 6 70 4 104 18" fill="none" stroke="#332873" stroke-width="2.4" stroke-linecap="round"/><path d="M96 9 L106 18 L94 24" fill="none" stroke="#332873" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="spk2">✦</span><span class="spk2 b">✦</span></div></div>`
     : w.logo ? `<div class="pic logo"><img src="${esc(w.logo)}" alt="" decoding="async"></div>`
     : `<div class="pic blank"><b>${esc(w.name)}</b></div>`;
@@ -1940,6 +1951,18 @@ fan.innerHTML = WORK.map((w, i) => {
   return `<button class="sw" data-i="${i}" style="--c:${w.c};--t:${w.t}" aria-label="${esc(w.name)}: ${w.live ? 'open the case study' : 'coming soon'}">${pic}<div class="txt"><h3>${esc(w.name)}</h3><div class="kd">${esc(w.kind)}</div><p>${esc(blurb)}</p><span class="go${w.live ? '' : ' soon'}">${w.live ? esc(w.cta || 'Read the case study →') : 'COMING SOON'}</span></div></button>`;
 }).join('');
 $('#spDots').innerHTML = WORK.map(() => '<i></i>').join('');
+{
+  const vids = [...fan.querySelectorAll('.peek video')], workEl = $('#b-work');
+  let workVis = false;
+  new IntersectionObserver(es => { workVis = es[0].isIntersecting; }).observe(workEl);
+  setInterval(() => {
+    vids.forEach(v => {
+      const on = workVis && !document.hidden && !reduce && +v.closest('.sw').dataset.i === spotI;
+      if (on && v.paused) { if (v.preload !== 'auto') v.preload = 'auto'; v.play().catch(() => {}); }
+      else if (!on && !v.paused) v.pause();
+    });
+  }, 250);
+}
 function spotAt(k) { const pin = +$('#b-work').dataset.pin * H; return starts.work + (.05 + .85 * (k + .75) / WORK.length) * pin; }
 $('#spPrev').addEventListener('click', () => scrollTo({top: spotAt(Math.max(0, spotI - 1)), behavior: reduce ? 'instant' : 'smooth'}));
 $('#spNext').addEventListener('click', () => scrollTo({top: spotAt(Math.min(WORK.length - 1, spotI + 1)), behavior: reduce ? 'instant' : 'smooth'}));
