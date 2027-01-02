@@ -1280,6 +1280,9 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 #bbar button:hover{color:#fffaf0}
 #bbar button.cur{color:#3b2414;background:#f5e6c8;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 3px rgba(40,20,8,.35)}
 #bbar button:focus-visible{outline-color:#f5e6c8}
+/* ruler props: rendered images, drawn with a margin so fins, phone and flame can spill past the box */
+.pencil .rt img{position:absolute;left:-1.333%;top:-20%;width:102.667%;height:140%;max-width:none;pointer-events:none}
+.pencil{filter:drop-shadow(0 1px 1px rgba(var(--sh),.35)) drop-shadow(5px 9px 7px rgba(var(--sh),.26))!important}
 </style>
 </head>
 <body>
@@ -2001,7 +2004,7 @@ const RTOOLS = {
     <text x="96" y="23.8" font-family="'Geist Mono',monospace" font-size="8.5" letter-spacing=".5" fill="#7f5639">SATHYASRI · DESIGN DEPT</text></svg>`
 };
 const MTOOL = ['mic', 'pencil', 'fork', 'selfie', 'kebab', 'stylus', 'pen', 'mic', 'rocket'];
-$('#pencil').innerHTML = MTOOL.map((k, i) => `<div class="rt${i ? '' : ' on'}" data-k="${k}">${RTOOLS[k]}</div>`).join('');
+$('#pencil').innerHTML = MTOOL.map((k, i) => `<div class="rt${i ? '' : ' on'}" data-k="${k}"><img src="ruler-props/${k}.webp" alt="" width="462" height="84" decoding="async"></div>`).join('');  // rendered 3D props (video-src/props3d.py)
 let rtoolI = 0;
 $('#lamp').innerHTML = PROPS.lamp();
 $('#rosette').innerHTML = PROPS.rosette() + '<span class="rproof" aria-hidden="true">tap for proof ✦</span>';
