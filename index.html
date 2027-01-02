@@ -1168,7 +1168,7 @@ body.ovopen #live{opacity:0;pointer-events:none}
 .ocap{position:absolute;left:0;right:0;bottom:clamp(14px,2.6vh,26px);margin:0;font:400 clamp(22px,2vw,30px)/1 Newsreader,Georgia,serif;color:#15102e;transition:opacity .25s;z-index:5}
 @media(min-width:1024px) and (min-aspect-ratio:5/4){
 .hero2{flex-direction:row;align-items:stretch;text-align:left;background:radial-gradient(42% 60% at 70% 55%,rgba(255,253,248,.85),rgba(255,253,248,0) 72%)}
-.h2top{width:44%;box-sizing:border-box;align-items:flex-start;justify-content:center;padding:40px 2vw 40px clamp(56px,7vw,132px);gap:clamp(12px,2vh,20px)}
+.h2top{position:absolute;left:0;top:var(--tt,50%);translate:0 -50%;width:44%;box-sizing:border-box;align-items:flex-start;justify-content:center;padding:0 2vw 0 clamp(56px,7vw,132px);gap:clamp(12px,2vh,20px)}
 .h2t{font-size:clamp(52px,5.2vw,88px)}
 .h2s{max-width:22em;font-size:clamp(17px,1.35vw,21px)}
 .h2cta{margin-top:clamp(10px,2vh,20px)}
@@ -1179,6 +1179,16 @@ body.ovopen #live{opacity:0;pointer-events:none}
 }
 @media(max-width:640px){.orbit{height:min(46vh,400px);bottom:64px}.ring{--ry:70%}.h2cta{padding-right:20px}.ocap{bottom:22px}}
 #scrollHint{display:none!important}
+/* one heading typeface everywhere: the serif from the hero */
+h1,h2,h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-family:Newsreader,Georgia,serif!important;font-style:normal;text-transform:none;letter-spacing:-.012em}
+h1,h2{font-weight:400!important}
+h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
+.head h2{font-size:clamp(32px,4.2vw,52px)!important;line-height:1.05!important;text-shadow:none}
+.lidsec h3,.ending h3{font-size:clamp(28px,3.4vw,44px)!important;line-height:1.05!important}
+.sw .txt h3,.pg .txt h3,.m-lined .txt h3{font-size:clamp(26px,3vw,40px)!important;line-height:1.05!important;rotate:0deg}
+.case .hd h2{font-size:clamp(38px,5.4vw,66px)!important;line-height:1!important}
+.notepad h3{font-size:clamp(26px,3.4vw,36px)!important}
+.bc .fr .nm{font-size:clamp(24px,7.2cqw,42px)!important;line-height:1.05!important}
 </style>
 </head>
 <body>
@@ -2406,6 +2416,10 @@ $('#h2Vid').addEventListener('click', e => { vidFrom = e.currentTarget; openVid(
       const avail = hero.clientHeight - (top.offsetTop + top.offsetHeight) - parseFloat(getComputedStyle(orbit).bottom) - 14;
       orbit.style.height = Math.max(220, Math.min(avail, innerWidth < 641 ? 420 : 560)) + 'px';
     }
+    if (side) {  // line the text block up with the middle of my photo and the ring, not the whole screen
+      const hr = hero.getBoundingClientRect(), mr = $('#me3').getBoundingClientRect();
+      top.style.setProperty('--tt', ((mr.top + mr.bottom) / 2 - hr.top).toFixed(1) + 'px');
+    } else top.style.removeProperty('--tt');
     const W = orbit.clientWidth, H = orbit.clientHeight, ph = innerWidth < 641;
     const R = Math.min(W * (ph ? .4 : side ? .42 : .3), H * (ph ? .9 : side ? .62 : .85), 480);
     const cw = R * (ph ? .6 : side ? .56 : .52), ch = cw * .625, arc = cw / R, dA = arc / SL;
