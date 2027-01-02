@@ -1218,6 +1218,26 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 /* early-morning vapour on the welcome screen: frosted glass you can wipe clear; it mists over again */
 #load .lfog{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(18px) saturate(1.1) brightness(1.16);backdrop-filter:blur(18px) saturate(1.1) brightness(1.16);background:radial-gradient(120% 90% at 50% 40%,rgba(240,236,255,.22),rgba(214,208,242,.32));-webkit-mask-size:100% 100%;mask-size:100% 100%}
 #load .ldrops{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+/* the mat as a fixed panel on the table, with a bottom bar cut into the wood */
+#frame{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#bbar{position:fixed;left:50%;bottom:var(--fi,24px);translate:-50% 0;z-index:3;display:flex;align-items:center;gap:clamp(0px,.5vw,6px);height:clamp(46px,6vh,56px);padding:5px clamp(10px,1.4vw,20px) 0}
+#bbar button{font:500 clamp(14px,1.1vw,17px)/1 Geist,system-ui,sans-serif;letter-spacing:-.01em;color:rgba(51,40,115,.6);background:none;border:0;padding:9px clamp(8px,.9vw,14px);border-radius:99px;cursor:pointer;transition:color .2s,background .2s}
+#bbar button:hover{color:var(--plum)}
+#bbar button.cur{color:var(--plum);font-weight:650;background:rgba(255,250,240,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(60,35,15,.18)}
+#bbar button:focus-visible{outline:2px solid var(--plum);outline-offset:1px}
+@media (max-width:520px){#bbar{gap:0;padding:4px 6px 0;height:44px}#bbar button{font-size:12.5px;padding:8px 6px}}
+@media (max-width:360px){#bbar button{font-size:11.5px;padding:8px 4px}}
+#clock{left:calc(var(--fi,14px) + 10px)!important;top:calc(var(--fi,14px) + 10px)!important}
+#minimal{right:calc(var(--fi,14px) + 10px)!important;top:calc(var(--fi,14px) + 14px)!important}
+#hire{right:calc(var(--fi,14px) + 14px)!important;top:calc(var(--fi,14px) + 15px)!important}
+#sound{right:calc(var(--fi,14px) + 10px)!important;bottom:calc(var(--fi,14px) + 10px)!important}
+@media (max-width:760px){#sound{bottom:calc(var(--fi,14px) + var(--tabh,44px) + 10px)!important}}
+#toast{bottom:calc(var(--fi,14px) + var(--tabh,50px) + 16px)!important}
+#paints{bottom:calc(var(--fi,14px) + var(--tabh,50px) + 10px)!important}
+.spotnav{bottom:calc(var(--fi,14px) + var(--tabh,50px) + 12px)!important}
+.ocap{bottom:calc(var(--fi,14px) + var(--tabh,50px) + 10px)!important}
+#b-phone .stage{--pw:min(330px,calc((var(--H) - 300px - var(--tabh,50px)) / 1.82),80vw)!important}
+@media (max-width:760px){.spotnav{left:calc(var(--fi,14px) + 8px)!important;translate:0 0!important}}
 </style>
 </head>
 <body>
@@ -1226,7 +1246,8 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
     <button type="button" class="lear" id="lWatch" aria-label="Watch me: my 1 minute 36 second intro video, with sound"><span class="lhp" aria-hidden="true"></span><span><b>Watch me</b></span></button></div>
   <div class="lgo"><button type="button" class="lsound" id="lSound"><svg class="hp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3z"/><path d="M3 15a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H3z"/></svg>Sound on, let's begin</button><button type="button" class="lquiet" id="lQuiet">or explore quietly</button></div>
 </div></div>
-<canvas id="cloth" aria-hidden="true"></canvas>
+<canvas id="cloth" aria-hidden="true"></canvas><canvas id="frame" aria-hidden="true"></canvas>
+<nav id="bbar" aria-label="Sections"><button type="button" data-to="ruler" data-sec="ruler">journey</button><button type="button" data-to="work" data-sec="work">work</button><button type="button" data-to="phone" data-sec="phone talks">mentoring</button><button type="button" data-to="wins" data-sec="wins">awards</button><button type="button" data-to="off" data-sec="off">life</button><button type="button" data-to="lamp" data-sec="lamp breathe">contact</button></nav>
 
 <div id="world">
   <!-- 1. 5:30 AM RISE -->
@@ -2108,6 +2129,29 @@ function makeGrid() {
 }
 const woodTile = makeWood(), gridTile = makeGrid();
 let woodPat = null, gridPat = null, dpr = 1, worldH = 0, cuts = [];
+const FI = () => Math.round(Math.max(12, Math.min(36, innerWidth * .025)));
+/* the table around the mat, drawn on top of the scrolling world, with a wooden tab that holds the section links */
+const frameC = $('#frame'), fx = frameC.getContext('2d'), bbar = $('#bbar');
+function drawFrame() {
+  const vw = innerWidth, vh = innerHeight, d = dpr, F = FI(), R = 22;
+  frameC.width = vw * d; frameC.height = vh * d; fx.setTransform(d, 0, 0, d, 0, 0);
+  const pat = fx.createPattern(woodTile, 'repeat'); pat.setTransform(new DOMMatrix().translate(0, (vh - F) % 120).scale(.5));  // a board seam sits on the panel's bottom edge, none through the tab
+  fx.fillStyle = pat; fx.fillRect(0, 0, vw, vh);
+  fx.save(); fx.shadowColor = 'rgba(30,18,8,.42)'; fx.shadowBlur = 22; fx.shadowOffsetY = 8;
+  fx.beginPath(); fx.roundRect(F, F, vw - 2 * F, vh - 2 * F, R); fx.fillStyle = '#000'; fx.fill(); fx.restore();
+  fx.globalCompositeOperation = 'destination-out'; fx.beginPath(); fx.roundRect(F, F, vw - 2 * F, vh - 2 * F, R); fx.fill();
+  fx.globalCompositeOperation = 'source-over';
+  const tw = bbar.offsetWidth, th = bbar.offsetHeight, x0 = (vw - tw) / 2, x1 = x0 + tw, yb = vh - F, y0 = yb - th, r = Math.min(20, th / 2), f = 16;
+  const tab = new Path2D(); tab.moveTo(x0 - f, yb); tab.arcTo(x0, yb, x0, yb - f, f); tab.lineTo(x0, y0 + r); tab.arcTo(x0, y0, x0 + r, y0, r);
+  tab.lineTo(x1 - r, y0); tab.arcTo(x1, y0, x1, y0 + r, r); tab.lineTo(x1, yb - f); tab.arcTo(x1, yb, x1 + f, yb, f); tab.lineTo(x1 + f, vh); tab.lineTo(x0 - f, vh); tab.closePath();
+  fx.save(); fx.shadowColor = 'rgba(30,18,8,.3)'; fx.shadowBlur = 16; fx.shadowOffsetY = -3; fx.fillStyle = pat; fx.fill(tab); fx.restore();
+  fx.fillStyle = pat; fx.fill(tab);
+  const vg = fx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * .4, vw / 2, vh / 2, Math.hypot(vw, vh) * .62);
+  vg.addColorStop(0, 'rgba(20,14,8,0)'); vg.addColorStop(1, `rgba(20,14,8,${MAT.vig})`);
+  fx.globalCompositeOperation = 'source-atop'; fx.fillStyle = vg; fx.fillRect(0, 0, vw, vh); fx.globalCompositeOperation = 'source-over';
+  document.documentElement.style.setProperty('--fi', F + 'px'); document.documentElement.style.setProperty('--tabh', th + 'px');
+}
+bbar.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) goTo(b.dataset.to); });
 function drawCloth(cam) {
   const W = cloth.width, Hd = cloth.height, d = dpr, vw = innerWidth, vh = innerHeight;
   if (!woodPat) { woodPat = cx.createPattern(woodTile, 'repeat'); gridPat = cx.createPattern(gridTile, 'repeat'); }
@@ -2115,15 +2159,15 @@ function drawCloth(cam) {
   woodPat.setTransform(new DOMMatrix().scale(d / 2).translate(0, (-cam * 2) % 720));
   cx.fillStyle = woodPat; cx.fillRect(0, 0, W, Hd);
   cx.scale(d, d);
-  const mx = Math.max(14, Math.min(64, vw * .035)), top = 22 - cam, bot = worldH - 22 - cam, mw = vw - mx * 2, edge = vw < 640 ? 22 : 34;
+  const mx = FI(), top = mx, bot = vh - mx, mw = vw - mx * 2, edge = vw < 640 ? 22 : 34;
   cx.save(); cx.shadowColor = 'rgba(30,18,8,.45)'; cx.shadowBlur = 24; cx.shadowOffsetY = 10;
   cx.beginPath(); cx.roundRect(mx, top, mw, bot - top, 22); cx.fillStyle = MAT.fill; cx.fill(); cx.restore();
   cx.save(); cx.beginPath(); cx.roundRect(mx, top, mw, bot - top, 22); cx.clip();
   const lg = cx.createLinearGradient(mx, 0, mx + mw, 0); lg.addColorStop(0, `rgba(0,0,0,${MAT.shade[0]})`); lg.addColorStop(.5, `rgba(255,255,255,${MAT.shade[1]})`); lg.addColorStop(1, `rgba(0,0,0,${MAT.shade[2]})`);
   cx.fillStyle = lg; cx.fillRect(mx, Math.max(top, 0), mw, vh);
-  const gx = mx + edge, gy = top + edge;
+  const gx = mx + edge, gy = top + edge - cam;
   gridPat.setTransform(new DOMMatrix().scale(.5).translate(gx * 2, (gy * 2) % (MAJ * 2)));
-  cx.fillStyle = gridPat; cx.fillRect(gx, Math.max(gy, -MAJ), mw - edge * 2, Math.min(bot - edge, vh + MAJ) - Math.max(gy, -MAJ));
+  cx.fillStyle = gridPat; cx.fillRect(gx, top + edge, mw - edge * 2, bot - top - edge * 2);
   cx.strokeStyle = MAT.deco || 'transparent'; cx.lineWidth = 1.2;
   const span = vh * 1.6;
   if (MAT.deco) for (let k = Math.floor(cam / span) - 1; k <= Math.floor((cam + vh) / span) + 1; k++) {
@@ -2138,14 +2182,14 @@ function drawCloth(cam) {
   const first = Math.max(0, Math.floor((cam - edge) / UNIT) - 1), last = Math.floor((cam + vh) / UNIT) + 1;
   cx.strokeStyle = MAT.tick;
   for (let i = first; i <= last; i++) {
-    const y = gy + i * UNIT; if (y > bot - edge) break;
+    const y = gy + i * UNIT; if (y > bot - edge) break; if (y < top + edge) continue;
     const L = i % 5 ? 5 : 10;
     cx.beginPath(); cx.moveTo(mx + edge - L, y); cx.lineTo(mx + edge, y); cx.moveTo(mx + mw - edge, y); cx.lineTo(mx + mw - edge + L, y); cx.stroke();
     if (i % 5 === 0) { cx.fillText(i, mx + edge / 2 - 2, y + 3); cx.fillText(i, mx + mw - edge / 2 + 2, y + 3); }
   }
-  if (top > -edge) for (let i = 0; gx + i * UNIT <= mx + mw - edge; i++) {
+  for (let i = 0; gx + i * UNIT <= mx + mw - edge; i++) {
     const x = gx + i * UNIT, L = i % 5 ? 5 : 10;
-    cx.beginPath(); cx.moveTo(x, gy - L); cx.lineTo(x, gy); cx.stroke();
+    cx.beginPath(); cx.moveTo(x, top + edge - L); cx.lineTo(x, top + edge); cx.stroke();
     if (i % 5 === 0) cx.fillText(i, x, top + edge / 2 - 1);
   }
   cx.restore();
@@ -2240,7 +2284,7 @@ function layout() {
   H = innerHeight;
   document.documentElement.style.setProperty('--H', H + 'px');
   dpr = Math.min(2, devicePixelRatio || 1);
-  cloth.width = innerWidth * dpr; cloth.height = H * dpr; woodPat = null;
+  cloth.width = innerWidth * dpr; cloth.height = H * dpr; woodPat = null; drawFrame();
   buildRuler();
   let top = 0;
   blocks.forEach(b => { b.el.style.height = 'auto'; b.top = top; b.el.style.top = top + 'px'; b.h = Math.max(b.el.dataset.fit ? 0 : H, b.el.scrollHeight); b.el.style.height = b.h + 'px'; top += b.h; });
@@ -3149,6 +3193,7 @@ function frame(t) {
     lastK = k;
     $('#clockS').textContent = SCENES.find(s => s[0] === k)[3];
     $$('#clockSheet button').forEach(b => b.classList.toggle('cur', b.dataset.go === k));
+    $$('#bbar button').forEach(b => b.classList.toggle('cur', b.dataset.sec.split(' ').includes(k)));
     paints.classList.toggle('on', k === 'colour');
     sndBtn.style.bottom = k === 'colour' ? (paints.offsetHeight + 12) + 'px' : '';
     if (k !== 'breathe' && breOn) breStop();
