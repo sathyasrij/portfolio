@@ -740,6 +740,17 @@ body.ovopen #live{opacity:0;pointer-events:none}
 #b-rise .cnt b{font-size:clamp(22px,2.3vw,30px)}#b-rise .cnt span{font-size:12px;display:block;margin-top:2px}
 @media(max-width:640px){#b-rise .counts{display:grid;grid-template-columns:repeat(2,auto);gap:10px 12px}#b-rise .cnt{width:min(150px,40vw);padding:10px 8px 9px}#b-rise .cnt b{font-size:24px}}
 @media(max-width:640px) and (max-height:700px){#b-rise .counts{grid-template-columns:repeat(4,auto);gap:6px}#b-rise .cnt{width:calc((100vw - 56px) / 4);padding:7px 4px 6px}#b-rise .cnt b{font-size:19px}#b-rise .cnt span{font-size:10px}}
+
+/* light mat: text that sits straight on the mat turns ink-dark */
+.matlight .head h2,.matlight .lidsec h3{color:var(--plum);text-shadow:none}
+.matlight .item > .cap,.matlight .mqhint,.matlight .ending p,.matlight .bre-note{color:#5b4636;text-shadow:none}
+.matlight.night .head h2,.matlight.night .lidsec h3{color:var(--cream);text-shadow:0 2px 0 rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.25)}
+.matlight.night .item > .cap,.matlight.night .mqhint,.matlight.night .ending p,.matlight.night .bre-note{color:var(--cream);text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.matlight .head h2,.matlight .item > .cap,.matlight .ending p,.matlight .bre-note{transition:color .6s}
+.matlight.night .head h2,.matlight.night .lidsec h3,.matlight.night .bre-note,.matlight.night .lampline,.matlight.night .ending h3,.matlight.night .ending p,.matlight.night .item > .cap{text-shadow:0 1px 2px rgba(14,10,34,.7),0 0 18px rgba(14,10,34,.75),0 0 40px rgba(14,10,34,.5)}
+.matlight.night .ending h3{color:var(--yel)}
+.matlight.night .bre-note,.matlight.night .lampline{background:rgba(21,16,46,.62);color:var(--cream);padding:6px 16px;border-radius:14px;text-shadow:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.matlight.night .lampline{width:min(540px,88vw);padding:10px 18px}
 /* ---------- 8. colour ---------- */
 .paperw{position:absolute;left:50%;top:calc(50% + 20px);translate:-50% -50%;width:min(860px,92vw,calc((var(--H) - 280px) * 1.5));rotate:.6deg;z-index:5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(12px 22px 22px rgba(0,0,0,.3))}
 .paper{position:relative;aspect-ratio:3/2;background:var(--cream);touch-action:none;cursor:none}
@@ -1879,17 +1890,27 @@ $('#lineart').innerHTML = `<g fill="none" stroke="#15102e" stroke-width="3.2" st
 </g>`;
 
 /* ================= surface: green cutting mat on a wooden desk ================= */
+const MATS = {
+  green: {fill: '#2d6b4d', minor: 'rgba(214,240,222,.20)', major: 'rgba(226,246,232,.42)', deco: 'rgba(226,246,232,.22)', cut: 'rgba(240,255,245,.07)', text: 'rgba(232,248,236,.7)', tick: 'rgba(232,248,236,.55)', rim: 'rgba(255,255,255,.14)', shade: [.10, .05, .12], wood: ['#9a6a43', '#a8774d', '#93623d'], grain: .14, vig: .25},
+  linen: {fill: '#ebe4d6', minor: 'rgba(120,96,66,.08)', major: 'rgba(120,96,66,.16)', text: 'rgba(120,96,66,.5)', tick: 'rgba(120,96,66,.3)', rim: 'rgba(255,255,255,.6)', shade: [.04, .06, .05], wood: ['#cdb08e', '#c6a985', '#d2b694'], grain: .08, vig: .1, light: true},
+  stone: {fill: '#dcd6ca', minor: 'rgba(90,80,66,.08)', major: 'rgba(90,80,66,.16)', text: 'rgba(90,80,66,.5)', tick: 'rgba(90,80,66,.3)', rim: 'rgba(255,255,255,.5)', shade: [.05, .05, .06], wood: ['#8a6446', '#946c4c', '#845f42'], grain: .12, vig: .16, light: true},
+  ink: {fill: '#25242c', minor: 'rgba(255,255,255,.045)', major: 'rgba(255,255,255,.09)', text: 'rgba(255,255,255,.32)', tick: 'rgba(255,255,255,.22)', rim: 'rgba(255,255,255,.07)', shade: [.12, .03, .12], wood: ['#5c4838', '#54412f', '#614c3b'], grain: .1, vig: .3}
+};
+const MAT_DEFAULT = 'linen';
+const MAT = MATS[new URLSearchParams(location.search).get('mat')] || MATS[MAT_DEFAULT];
+document.documentElement.style.background = MAT.wood[0];
+if (MAT.light) document.documentElement.classList.add('matlight');
 const cloth = $('#cloth'), cx = cloth.getContext('2d');
 const UNIT = 24, MAJ = UNIT * 5;
 function makeWood() {
   const T = 360, t = document.createElement('canvas'); t.width = t.height = T * 2;
   const g = t.getContext('2d'); g.scale(2, 2);
-  const tones = ['#9a6a43', '#a8774d', '#93623d'];
+  const tones = MAT.wood;
   for (let k = 0; k < 3; k++) {
     g.fillStyle = tones[k]; g.fillRect(0, k * 120, T, 120);
     for (let i = 0; i < 26; i++) {
       const y0 = k * 120 + R(4, 116), amp = R(1, 5), ph = R(0, 6);
-      g.strokeStyle = `rgba(${rnd() > .5 ? '70,40,20' : '255,220,170'},${R(.05, .14).toFixed(2)})`; g.lineWidth = R(.6, 1.8);
+      g.strokeStyle = `rgba(${rnd() > .5 ? '70,40,20' : '255,220,170'},${R(.05, MAT.grain).toFixed(2)})`; g.lineWidth = R(.6, 1.8);
       g.beginPath(); for (let x = 0; x <= T; x += 8) g.lineTo(x, y0 + Math.sin(x / 60 + ph) * amp); g.stroke();
     }
     g.fillStyle = 'rgba(40,22,10,.45)'; g.fillRect(0, k * 120, T, 1.5);
@@ -1899,9 +1920,9 @@ function makeWood() {
 function makeGrid() {
   const t = document.createElement('canvas'); t.width = t.height = MAJ * 2;
   const g = t.getContext('2d'); g.scale(2, 2);
-  g.strokeStyle = 'rgba(214,240,222,.20)'; g.lineWidth = .8;
+  g.strokeStyle = MAT.minor; g.lineWidth = .8;
   for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(i * UNIT, 0); g.lineTo(i * UNIT, MAJ); g.moveTo(0, i * UNIT); g.lineTo(MAJ, i * UNIT); g.stroke(); }
-  g.strokeStyle = 'rgba(226,246,232,.42)'; g.lineWidth = 1.4;
+  g.strokeStyle = MAT.major; g.lineWidth = MAT.light ? 1 : 1.4;
   g.beginPath(); g.moveTo(.7, 0); g.lineTo(.7, MAJ); g.moveTo(0, .7); g.lineTo(MAJ, .7); g.stroke();
   return t;
 }
@@ -1916,26 +1937,26 @@ function drawCloth(cam) {
   cx.scale(d, d);
   const mx = Math.max(14, Math.min(64, vw * .035)), top = 22 - cam, bot = worldH - 22 - cam, mw = vw - mx * 2, edge = vw < 640 ? 22 : 34;
   cx.save(); cx.shadowColor = 'rgba(30,18,8,.45)'; cx.shadowBlur = 24; cx.shadowOffsetY = 10;
-  cx.beginPath(); cx.roundRect(mx, top, mw, bot - top, 22); cx.fillStyle = '#2d6b4d'; cx.fill(); cx.restore();
+  cx.beginPath(); cx.roundRect(mx, top, mw, bot - top, 22); cx.fillStyle = MAT.fill; cx.fill(); cx.restore();
   cx.save(); cx.beginPath(); cx.roundRect(mx, top, mw, bot - top, 22); cx.clip();
-  const lg = cx.createLinearGradient(mx, 0, mx + mw, 0); lg.addColorStop(0, 'rgba(0,0,0,.10)'); lg.addColorStop(.5, 'rgba(255,255,255,.05)'); lg.addColorStop(1, 'rgba(0,0,0,.12)');
+  const lg = cx.createLinearGradient(mx, 0, mx + mw, 0); lg.addColorStop(0, `rgba(0,0,0,${MAT.shade[0]})`); lg.addColorStop(.5, `rgba(255,255,255,${MAT.shade[1]})`); lg.addColorStop(1, `rgba(0,0,0,${MAT.shade[2]})`);
   cx.fillStyle = lg; cx.fillRect(mx, Math.max(top, 0), mw, vh);
   const gx = mx + edge, gy = top + edge;
   gridPat.setTransform(new DOMMatrix().scale(.5).translate(gx * 2, (gy * 2) % (MAJ * 2)));
   cx.fillStyle = gridPat; cx.fillRect(gx, Math.max(gy, -MAJ), mw - edge * 2, Math.min(bot - edge, vh + MAJ) - Math.max(gy, -MAJ));
-  cx.strokeStyle = 'rgba(226,246,232,.22)'; cx.lineWidth = 1.2;
+  cx.strokeStyle = MAT.deco || 'transparent'; cx.lineWidth = 1.2;
   const span = vh * 1.6;
-  for (let k = Math.floor(cam / span) - 1; k <= Math.floor((cam + vh) / span) + 1; k++) {
+  if (MAT.deco) for (let k = Math.floor(cam / span) - 1; k <= Math.floor((cam + vh) / span) + 1; k++) {
     const y = gy + k * span + span * .25, L = Math.min(mw - edge * 2, 520);
     if (k % 2) { cx.beginPath(); cx.moveTo(gx, y); cx.lineTo(gx + L, y + L); cx.moveTo(gx, y + L * .58); cx.lineTo(gx + L, y); cx.stroke(); }
     else { const r = Math.min(220, mw * .25), ox = mx + mw - edge - 10; cx.beginPath(); cx.arc(ox, y + r, r, Math.PI, Math.PI * 1.5); cx.stroke();
       for (let a = 0; a <= 90; a += 15) { const t = Math.PI + a * Math.PI / 180; cx.beginPath(); cx.moveTo(ox + Math.cos(t) * r, y + r + Math.sin(t) * r); cx.lineTo(ox + Math.cos(t) * (r - 12), y + r + Math.sin(t) * (r - 12)); cx.stroke(); } }
   }
-  cx.strokeStyle = 'rgba(240,255,245,.07)'; cx.lineWidth = 1;
-  cuts.forEach(c => { const y = c.y - cam; if (y < -200 || y > vh + 200) return; const x = mx + c.x * mw; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(c.a) * c.l, y + Math.sin(c.a) * c.l); cx.stroke(); });
-  cx.fillStyle = 'rgba(232,248,236,.7)'; cx.font = `500 ${vw < 640 ? 8 : 10}px 'Geist Mono', monospace`; cx.textAlign = 'center';
+  cx.strokeStyle = MAT.cut || 'transparent'; cx.lineWidth = 1;
+  if (MAT.cut) cuts.forEach(c => { const y = c.y - cam; if (y < -200 || y > vh + 200) return; const x = mx + c.x * mw; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(c.a) * c.l, y + Math.sin(c.a) * c.l); cx.stroke(); });
+  cx.fillStyle = MAT.text; cx.font = `500 ${vw < 640 ? 8 : 10}px 'Geist Mono', monospace`; cx.textAlign = 'center';
   const first = Math.max(0, Math.floor((cam - edge) / UNIT) - 1), last = Math.floor((cam + vh) / UNIT) + 1;
-  cx.strokeStyle = 'rgba(232,248,236,.55)';
+  cx.strokeStyle = MAT.tick;
   for (let i = first; i <= last; i++) {
     const y = gy + i * UNIT; if (y > bot - edge) break;
     const L = i % 5 ? 5 : 10;
@@ -1948,9 +1969,9 @@ function drawCloth(cam) {
     if (i % 5 === 0) cx.fillText(i, x, top + edge / 2 - 1);
   }
   cx.restore();
-  cx.strokeStyle = 'rgba(255,255,255,.14)'; cx.lineWidth = 1.5; cx.beginPath(); cx.roundRect(mx + 4, top + 4, mw - 8, bot - top - 8, 18); cx.stroke();
+  cx.strokeStyle = MAT.rim; cx.lineWidth = 1.5; cx.beginPath(); cx.roundRect(mx + 4, top + 4, mw - 8, bot - top - 8, 18); cx.stroke();
   const vg = cx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * .4, vw / 2, vh / 2, Math.hypot(vw, vh) * .62);
-  vg.addColorStop(0, 'rgba(20,14,8,0)'); vg.addColorStop(1, 'rgba(20,14,8,.25)');
+  vg.addColorStop(0, 'rgba(20,14,8,0)'); vg.addColorStop(1, `rgba(20,14,8,${MAT.vig})`);
   cx.fillStyle = vg; cx.fillRect(0, 0, vw, vh);
   cx.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -1973,14 +1994,15 @@ function light(h, target) {
   paneEl.style.transform = `translate(${lerp(-vw * .35, vw * .95, k)}px,${vh * .08}px) rotate(${lerp(-24, 18, k)}deg) skewX(${lerp(-26, 26, k)}deg) scale(${long},${1 + (long - 1) * .3})`;
   // night and the lamp
   const dark = smooth(clamp((h - 19.7) / 1.0)) * (target && target.soft ? .5 : 1);
+  document.documentElement.classList.toggle('night', dark > .45);
   const on = h >= 20.95;
   if (on !== lampOn) { lampOn = on; if (on) lampClick(); $('#lampSw').setAttribute('fill', on ? '#fcfbf7' : '#ffe98a'); $('#bulb').setAttribute('stop-color', on ? '#fffbe8' : '#8d86c4'); $('#bulb2').setAttribute('stop-color', on ? '#ffd970' : '#4a3d99'); $('#lamp').classList.toggle('on', on); $('#bcw').classList.toggle('lit', on); }
   const goal = on && target ? Math.max(target.w, target.h) * .8 : 0;
   holeR = reduce ? goal : lerp(holeR, goal, .08);
   if (dark > .001) {
     const x = target ? target.x : vw / 2, y = target ? target.y : vh / 2, r = holeR;
-    nightEl.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(14,10,34,0) ${(r * .55).toFixed(0)}px, rgba(14,10,34,${(.8 * dark).toFixed(3)}) ${(r * 1.25 + 40).toFixed(0)}px)`;
-    glowEl.style.background = on ? `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(255,226,150,${(.55 * dark).toFixed(3)}), rgba(255,226,150,0) ${(r * 1.1 + 30).toFixed(0)}px)` : 'none';
+    nightEl.style.background = `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(14,10,34,0) ${(r * .55).toFixed(0)}px, rgba(14,10,34,${((MAT.light ? .88 : .8) * dark).toFixed(3)}) ${(r * 1.25 + 40).toFixed(0)}px)`;
+    glowEl.style.background = on ? `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, rgba(255,226,150,${((MAT.light ? .32 : .55) * dark).toFixed(3)}), rgba(255,226,150,0) ${(r * 1.1 + 30).toFixed(0)}px)` : 'none';
   } else { nightEl.style.background = 'none'; glowEl.style.background = 'none'; }
 }
 
