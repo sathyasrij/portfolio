@@ -1257,6 +1257,7 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 #load .wsill{left:calc(var(--wf) * -1);right:calc(var(--wf) * -1);bottom:calc(var(--wf) * -1);height:calc(var(--wf) * 1.9);background:linear-gradient(180deg,#7a6a78 0,#5a4c5c 8%,#3e3443 60%,#2c2431);box-shadow:0 -6px 20px rgba(20,12,30,.4),inset 0 1px 0 rgba(255,220,200,.35)}
 #load .wsheen{inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.06) 42%,rgba(255,255,255,0) 52%,rgba(255,255,255,0) 64%,rgba(255,255,255,.04) 70%,rgba(255,255,255,0) 76%)}
 @media (prefers-reduced-motion:reduce){#load .lscene,#load .lphoto,#load .lclouds,#load .lsunglow{animation:none}}
+.lampline{color:var(--plum)!important;text-shadow:none!important;background:rgba(252,251,247,.92);padding:10px 18px;border-radius:14px;box-shadow:0 8px 20px rgba(var(--sh),.16);width:min(540px,88vw)!important}
 </style>
 </head>
 <body>
@@ -2228,16 +2229,16 @@ const tintEl = $('#tint'), paneEl = $('#pane'), nightEl = $('#night'), glowEl = 
 let holeR = 0, lampOn = false;
 function light(h, target) {
   const [a, b, t] = key(TINT, h), heroK = clamp((h - 5.6) / 1.6);  // the hero is a clean studio: no dawn tint on it
-  tintEl.style.backgroundColor = `rgba(${[1, 2, 3].map(j => Math.round(lerp(a[j], b[j], t))).join(',')},${heroK * lerp(a[4], b[4], t).toFixed(3)})`;
+  tintEl.style.backgroundColor = 'transparent';  // the same light in every section
   const [oa, ob, ot] = key(WINO, h), [ca, cb, ct] = key(WINC, h);
-  const op = lerp(oa[1], ob[1], ot), col = ca[1].map((v, j) => Math.round(lerp(v, cb[1][j], ct)));
+  const op = .62, col = [255, 248, 236];  // the window's light: same strength and colour all day, it only moves
   const k = clamp((h - 5) / 14), vw = innerWidth, vh = innerHeight, long = 1 + Math.abs(h - 12) / 7 * .9;
   paneEl.style.opacity = (op * heroK).toFixed(3);
   paneEl.style.setProperty('--wc', `rgb(${col.join(',')})`);
   paneEl.style.transform = `translate(${lerp(-vw * .35, vw * .95, k)}px,${vh * .08}px) rotate(${lerp(-24, 18, k)}deg) skewX(${lerp(-26, 26, k)}deg) scale(${long},${1 + (long - 1) * .3})`;
   // night and the lamp
   const endLeft = document.documentElement.scrollHeight - innerHeight - scrollY;  // morning returns as the last screen arrives
-  const dark = smooth(clamp((h - 19.7) / 1.0)) * (target && target.soft ? .5 : 1) * clamp(endLeft / (innerHeight * .45));
+  const dark = 0;  // no dusk or night: lighting stays even across the site
   document.documentElement.classList.toggle('night', dark > .45);
   const on = h >= 20.95;
   if (on !== lampOn) { lampOn = on; if (on) lampClick(); $('#lampSw').setAttribute('fill', on ? '#fcfbf7' : '#ffe98a'); $('#bulb').setAttribute('stop-color', on ? '#fffbe8' : '#8d86c4'); $('#bulb2').setAttribute('stop-color', on ? '#ffd970' : '#4a3d99'); $('#lamp').classList.toggle('on', on); $('#bcw').classList.toggle('lit', on); }
