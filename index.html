@@ -1208,6 +1208,11 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 #load span.lhp::after{content:'';position:absolute;left:54%;top:50%;translate:-50% -50%;border-left:12px solid var(--yel);border-top:7.5px solid transparent;border-bottom:7.5px solid transparent}
 #load button.lear:hover .lhp,#load button.lear:focus-visible .lhp{scale:1.08}
 #load button.lear:focus-visible{outline:3px solid var(--plum);outline-offset:4px;border-radius:12px}
+/* ruler milestones: wide, short landscape cards */
+@media(min-width:641px){.ms{padding:14px 18px 14px!important}.ms b{font-size:16px}.ms span{margin-top:4px;font-size:14px!important;line-height:1.45!important}}
+@media(max-width:640px){.ms{padding:11px 14px 11px!important}.ms span{font-size:13px!important;line-height:1.4!important}}
+/* a fine material grain on the ruler props, so they read as real objects rather than flat drawings */
+.pencil .rt svg{filter:url(#grainF)}
 </style>
 </head>
 <body>
@@ -1295,7 +1300,7 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
   <section class="blk" id="b-ruler" data-pin="3.4" aria-label="11:00 AM, The ruler">
     <div class="stage">
       <div class="head"><div class="tag"><span class="sn tm" style="--c:var(--lav)">11:00 AM</span><h2>The ruler</h2></div><p>My journey, measured along the cutting mat</p></div>
-      <div class="rtrack" id="rtrack"><div class="ruler" id="ruler"><span class="brand">Sathyasri · since 2nd year</span></div><div class="pencil" id="pencil"></div></div>
+      <div class="rtrack" id="rtrack"><div class="ruler" id="ruler"><span class="brand">Sathyasri · since 2nd year</span></div><div class="pencil" id="pencil"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grainF" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .22 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gm"/><feBlend in="SourceGraphic" in2="gm" mode="soft-light"/></filter></svg></div>
     </div>
     <div class="lidsec">
       <h3>Stickers on my laptop</h3>
@@ -1971,10 +1976,12 @@ function buildRuler() {
   // same height for every note; longer notes get wider instead of taller
   const cy = rtrack.querySelectorAll('.ms')[MILES.findIndex(m => m[1].includes('Cybernaut'))];
   if (cy) cy.insertAdjacentHTML('beforeend', `<button type="button" class="mscta" id="classBtn" aria-label="See photos and testimonials from my classes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><u>See the classroom</u><b aria-hidden="true">→</b></button>`);
-  const notes = [...rtrack.querySelectorAll('.ms')], minW = narrow() ? 170 : 220, maxW = narrow() ? Math.min(innerWidth - 40, 2 * GAP - 40) : 2 * GAP - 60;
+  const notes = [...rtrack.querySelectorAll('.ms')], minW = narrow() ? 170 : 340, maxW = narrow() ? Math.min(innerWidth - 40, 2 * GAP - 40) : 2 * GAP - 70;
   notes.forEach(n => { n.style.height = 'auto'; n.style.width = maxW + 'px'; });
-  const h = Math.max(innerHeight < 760 ? 110 : narrow() ? 140 : 150, ...notes.map(n => n.offsetHeight));
+  // short, wide cards: aim for a low height and widen each card until its text fits; only grow taller if even the widest card can't fit
+  const h = Math.max(innerHeight < 760 ? 92 : narrow() ? 140 : 104, ...notes.filter(n => !n.querySelector('.mscta')).map(n => n.offsetHeight));
   notes.forEach(n => {
+    if (n.querySelector('.mscta')) { n.style.height = 'auto'; n.style.width = (narrow() ? 220 : Math.min(maxW, 480)) + 'px'; return; }  // the card with a button may be a little taller
     n.style.height = h + 'px';
     let w = minW; n.style.width = w + 'px';
     while (n.scrollHeight > n.clientHeight + 1 && w < maxW) { w += 10; n.style.width = w + 'px'; }
