@@ -1263,6 +1263,11 @@ h3,.bc .bkf h4,.bc .fr .nm,.ptitle{font-weight:500!important}
 #load .wv{background:linear-gradient(90deg,#4f3421,#8a6042 30%,#74503a 70%,#4a301e);box-shadow:0 0 14px 1px rgba(40,22,10,.38)}
 #load .wh{background:linear-gradient(180deg,#936848,#74503a 45%,#4a301e);box-shadow:0 0 14px 1px rgba(40,22,10,.38)}
 #load .wsill{height:calc(var(--wf) * 1.7);background:linear-gradient(180deg,#a27656 0,#86603f 10%,#6a472e 60%,#4f3421);box-shadow:0 -5px 16px rgba(40,22,10,.35),inset 0 1px 0 rgba(255,225,190,.45)}
+/* window: white, one even thickness on every side; the cross beam runs behind the name card */
+#load .lwin{--wf:clamp(8px,.9vw,14px);--wm:var(--wf);border-color:#f3efe7;border-image:linear-gradient(180deg,#fbf9f4,#efe9df 55%,#e4ddd1) 1;box-shadow:inset 0 0 0 1px rgba(120,96,66,.22),inset 0 0 26px 3px rgba(30,20,40,.28)}
+#load .wv{background:linear-gradient(90deg,#ddd5c8,#fbf9f4 35%,#efe9df 70%,#d8cfc1);box-shadow:0 0 12px 1px rgba(30,20,40,.3)}
+#load .wh{top:calc(var(--why,50%) - var(--wf) - var(--wm) / 2);background:linear-gradient(180deg,#fcfaf6,#efe9df 50%,#d8cfc1);box-shadow:0 0 12px 1px rgba(30,20,40,.3)}
+#load .lwin .wsill{display:none}
 </style>
 </head>
 <body>
@@ -3430,6 +3435,8 @@ function start() {
     }
     sizeDrops(); addEventListener('resize', sizeDrops); requestAnimationFrame(fogFrame);
   }
+  { const beam = () => { const c = ld.querySelector('.lwrap .note'); if (!c) return; const r = c.getBoundingClientRect(); ld.style.setProperty('--why', (r.top + r.height / 2).toFixed(0) + 'px'); };
+    beam(); addEventListener('resize', beam); document.fonts?.ready.then(beam); setTimeout(beam, 600); }
   $('#lWatch').addEventListener('click', () => { enter(false); setTimeout(() => { vidFrom = $('#h2Vid'); openVid(); }, 350); });
   addEventListener('keydown', e => { if (e.key === 'Escape') enter(false); });
   setTimeout(() => $('#lSound')?.focus({preventScroll: true}), reduce ? 0 : 2000);
